@@ -1,0 +1,14 @@
+skills/harness-agent/templates/golang/golangci-lint.yaml
+  h_23989114018fcb 12,34-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8da5a0e4d733a5a25bc269e88772a03aa1dbc928",
+  "prompts": {},
+  "humans": {
+    "h_23989114018fcb": {
+      "author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  }
+}

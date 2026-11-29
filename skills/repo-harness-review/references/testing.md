@@ -2,15 +2,21 @@
 
 ## Completeness
 
-Assess the five test levels below. Classify each test by its objective, the object it exercises, and the result it checks. Record which dependencies are real, simulated, or recorded. Smoke, contract, and end-to-end tests can serve different levels. [ISTQB Foundation Level syllabus v4.0.1, section 2.2.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf)
+### ISTQB test levels
 
-| Test level | Evidence to inspect |
-| --- | --- |
-| Component testing | An isolated component handles a boundary value or preserves a rule during a state change. |
-| Component integration testing | Components within one system exchange data. The assertion detects a wrong mapping or a failed transaction across their interface. |
-| System testing | The complete product performs a task through a public interface. The test checks the result against the system specification. |
-| System integration testing | The product exchanges data with another system or service. Identify the protocol, versions, and outcome. For replay, state which interaction the recording covers. |
-| Acceptance testing | A manual record or an automated test demonstrates that the product meets a business need or an operational acceptance criterion. |
+Identify the product boundary before classifying integration tests. For each level, cite the requirement or risk that makes it applicable. Classify the evidence by the test object, objective, and basis for the expected result. Record which dependencies are real, simulated, or recorded. [ISTQB Foundation Level syllabus v4.0.1, section 2.2.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf)
+
+| Test level | What the test establishes | Example evidence |
+| --- | --- | --- |
+| Component testing | One component satisfies its rules in isolation. | A parser rejects an invalid amount. |
+| Component integration testing | Components within the product interact as specified. | The receiver reads the amount and currency that the sender encoded. |
+| System testing | The complete product meets a functional or non-functional system requirement. | Submitting a valid refund through the public interface produces the status in the system specification. |
+| System integration testing | The product interacts correctly with another system or external service. | The payment provider accepts the refund request. For replay, identify the provider version and interaction the recording covers. |
+| Acceptance testing | The product meets business needs or agreed conditions for deployment. | A finance operator reconciles the refund against the ledger using the agreed acceptance criteria. A manual record or automated assertion can provide evidence. |
+
+Smoke, contract, and end-to-end describe how teams select or exercise tests. A browser test can check either a system requirement or a business acceptance criterion. Cite the criterion its assertion actually checks.
+
+### Performance objectives
 
 Include two more entries in the completeness table. Performance tests can run at any test level. Stress testing is a form of performance testing. Record expected-load performance and stress separately because they answer different questions. [ISTQB Performance Testing syllabus v1.0, section 1.2](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB-CT-PT_Syllabus_v1.0_2018.pdf)
 
@@ -31,12 +37,12 @@ Score the five criteria below. Use the two workload objectives when assessing co
 - Trace each critical behavior to a test that would detect its loss. Include failure and recovery paths where the product promises them.
 - Use test counts and coverage percentages to guide inspection. A score must cite specific behaviors protected or exposed.
 
-### Layer fit
+### Test level selection
 
-- Prefer the least expensive layer that can reliably detect the fault.
-- Test local decisions in isolation. Exercise real component boundaries when wiring, serialization, or transactions determine the result.
-- Use E2E tests for outcomes that depend on the complete product path. State which external dependencies the test actually uses.
-- Keep overlapping tests when each layer detects a distinct fault. Identify what the broader test adds before calling coverage redundant.
+- Select the least expensive test level that can reliably detect the fault.
+- For an integration claim, identify the interface and the assertion that detects an error across it.
+- For an end-to-end test, identify which part of the result depends on the complete path.
+- When tests at two levels cover the same behavior, identify the distinct fault each test detects.
 
 ### Assertion quality
 

@@ -1,0 +1,16 @@
+skills/super-flora/agents/openai.yaml
+  h_23989114018fcb 1-2
+skills/super-flora/playbooks/writing.md
+  h_23989114018fcb 8-17,21-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "462366b0f76572e02a1ac8bc145dd0dc58c1538f",
+  "prompts": {},
+  "humans": {
+    "h_23989114018fcb": {
+      "author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  }
+}

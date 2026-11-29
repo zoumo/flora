@@ -9,6 +9,7 @@ linters:
     - errorlint       # error wrapping issues (Go 1.13+)
     - exptostd        # x/exp functions replaceable by stdlib
     - fatcontext      # context.With* in loops/closures (memory leak)
+    - forbidigo       # reject calls to prohibited identifiers
     - ginkgolinter    # ginkgo/gomega best practices
     - gocritic        # multi-rule meta linter for bugs/perf/style
     - intrange        # for-loop to integer range (Go 1.22+)
@@ -30,6 +31,12 @@ linters:
     - wastedassign    # assigned but never used afterward
     - whitespace      # unnecessary newlines at func start/end
   settings:
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: '^json\.Decoder\.DisallowUnknownFields$'
+          pkg: '^encoding/json$'
+          msg: 'Accept unknown JSON fields for compatibility. Validate the fields you use.'
     govet:
       enable:
         - shadow

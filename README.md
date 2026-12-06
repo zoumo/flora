@@ -19,7 +19,7 @@
 
 使用 Skills Manager 统一管理 skill，flora 保存维护源和安装清单。
 
-- 自有 skill：放在 `skills/<name>/SKILL.md`，辅助脚本和资源放在同一目录。
+- 自有 skill：放在 `skills/<name>/SKILL.md` 或分类目录 `skills/<category>/<name>/SKILL.md`，辅助脚本和资源放在同一目录。
 - 开源 skill：在 [skill-manager.yaml](skill-manager.yaml) 记录来源，由 Skills Manager 获取和更新。
 - 本机中央库、数据库、部署副本由 Skills Manager 管理，不提交到本仓库。
 

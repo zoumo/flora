@@ -1,0 +1,21 @@
+skills/super-flora/playbooks/design.md
+  s_7e80931f56f2e0::t_720d8702480b48 8-17
+skills/super-flora/playbooks/review.md
+  s_7e80931f56f2e0::t_720d8702480b48 3-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "79af3eed7a58a77e731f2a9ef04dae6c662fa723",
+  "prompts": {},
+  "sessions": {
+    "s_7e80931f56f2e0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24d4d-5180-7181-bfcc-5fbc3670709f",
+        "model": "group/worker"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  }
+}

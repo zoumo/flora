@@ -1,0 +1,32 @@
+scripts/skill-manager.ts
+  s_7e80931f56f2e0::t_4ffaa731b22490 310,314,321,323,330-338
+  s_7e80931f56f2e0::t_5fe6b68c45a184 2,4,8-9,12-45,53,59-62,66,72-77
+  s_7e80931f56f2e0::t_0b67c3019f8823 199,203-204,206,208,228-229,231,325-326,341
+  s_7e80931f56f2e0::t_bbe73384e4ddc6 142-154,156-197,205,207,209,235,278
+  s_7e80931f56f2e0::t_373a5ca8d8cb49 198
+scripts/skill-manager.test.ts
+  s_7e80931f56f2e0::t_3de298619246c3 2,4-5,10,12-22,59,64-76,139-154,156-184,186-189,195-205,207-209
+  s_7e80931f56f2e0::t_0b67c3019f8823 155,185,206
+  s_7e80931f56f2e0::t_718baa2aa56a6d 190-194
+README.md
+  s_7e80931f56f2e0::t_718baa2aa56a6d 75-77
+  s_7e80931f56f2e0::t_7b8045b9eba790 22,48-51,78-81,90-97
+skill-manager.yaml
+  s_7e80931f56f2e0::t_7b8045b9eba790 49-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e71b4387ab2339d5c73dd6a64138036fc212a17c",
+  "prompts": {},
+  "sessions": {
+    "s_7e80931f56f2e0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24d4d-5180-7181-bfcc-5fbc3670709f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  }
+}

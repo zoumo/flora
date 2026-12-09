@@ -1,20 +1,48 @@
 #!/usr/bin/env bun
-import { existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 export const manifestPath = resolve(import.meta.dir, "../skill-manager.yaml");
-export type Skill = { name: string; path?: string };
-export type Source = { ref: string; branch?: string; skills: Skill[] };
+export type Skill = { name: string; path?: string; deploy_to?: string[] };
+export type Source = { type?: "local"; ref: string; branch?: string; skills: Skill[] };
 export type Manifest = { version: number; deploy_to: string[]; presets: Record<string, string[]>; sources: Source[] };
 
-export function flattenSkills(data: Manifest) {
-  return data.sources.flatMap(source => source.skills.map(skill => ({
-    ...skill, source: { ref: source.ref.startsWith("https://")
-      ? (skill.path ? `${source.ref.replace(/\.git\/?$/, "")}/tree/${source.branch}/${skill.path}` : source.ref)
-      : `${source.ref}@${skill.name}` },
-  })));
+function relativePath(value: unknown): value is string {
+  return typeof value === "string" && !/[\\:\x00]/.test(value) &&
+    value.split("/").every(part => part && part !== "." && part !== "..");
+}
+
+function deploymentTargets(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(agent => typeof agent === "string" && /^[a-z_]+$/.test(agent)) &&
+    new Set(value).size === value.length;
+}
+
+function localSkillPath(root: string, source: Source, skill: Skill): string {
+  const directory = resolve(root, source.ref, skill.path!);
+  const physicalRoot = realpathSync(root);
+  const physicalDirectory = realpathSync(directory);
+  const physicalEntry = realpathSync(join(directory, "SKILL.md"));
+  const location = relative(physicalRoot, physicalDirectory);
+  if (!location || location === ".." || location.startsWith(`..${sep}`) || isAbsolute(location) ||
+    dirname(physicalEntry) !== physicalDirectory) {
+    throw new Error(`Local skill is outside its repository directory: ${directory}`);
+  }
+  const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(physicalEntry, "utf8"));
+  const metadata = header ? Bun.YAML.parse(header[1]!) as { name?: string } | null : null;
+  if (metadata?.name !== skill.name) throw new Error(`Expected SKILL.md name ${skill.name}: ${directory}`);
+  return physicalDirectory;
+}
+
+export function flattenSkills(data: Manifest, root = dirname(manifestPath)) {
+  return data.sources.flatMap(source => source.skills.map(skill => {
+    const ref = source.type === "local" ? localSkillPath(root, source, skill) :
+      source.ref.startsWith("https://")
+        ? (skill.path ? `${source.ref.replace(/\.git\/?$/, "")}/tree/${source.branch}/${skill.path}` : source.ref)
+        : `${source.ref}@${skill.name}`;
+    return { ...skill, deploy_to: skill.deploy_to ?? data.deploy_to, source: { ref, type: source.type ?? "remote" } };
+  }));
 }
 
 export function loadManifest(value: unknown): Manifest {
@@ -22,28 +50,31 @@ export function loadManifest(value: unknown): Manifest {
   if (data?.version !== 2 || !Array.isArray(data.sources)) {
     throw new Error("Use manifest version 2 with a sources list.");
   }
-  if (!Array.isArray(data.deploy_to) || data.deploy_to.some(
-    agent => typeof agent !== "string" || !/^[a-z_]+$/.test(agent),
-  ) || new Set(data.deploy_to).size !== data.deploy_to.length) {
+  if (!deploymentTargets(data.deploy_to)) {
     throw new Error("Invalid shared deployment targets.");
   }
   const names = new Set<string>();
   const refs = new Set<string>();
   for (const source of data.sources) {
-    if (!source || typeof source.ref !== "string" ||
-      !/^(?:[\w.-]+\/[\w.-]+|https:\/\/\S+)$/.test(source.ref) || refs.has(source.ref) ||
+    const sourceKey = `${source?.type ?? "remote"}:${source?.ref}`;
+    if (!source || typeof source.ref !== "string" || refs.has(sourceKey) ||
+      (source.type === "local" ? !relativePath(source.ref) || source.branch !== undefined :
+        source.type !== undefined || !/^(?:[\w.-]+\/[\w.-]+|https:\/\/\S+)$/.test(source.ref)) ||
       !Array.isArray(source.skills) || !source.skills.length) {
       throw new Error(`Invalid or duplicate source: ${source?.ref}`);
     }
-    refs.add(source.ref);
+    refs.add(sourceKey);
     for (const skill of source.skills) {
       if (!skill || typeof skill.name !== "string" || !/^[\w.-]+$/.test(skill.name) || names.has(skill.name)) {
         throw new Error(`Invalid or duplicate skill name: ${skill?.name}`);
       }
       names.add(skill.name);
-      if (skill.path !== undefined && (typeof skill.path !== "string" || !skill.path ||
-        skill.path.startsWith("/") || skill.path.split("/").some(part => !part || part === "." || part === "..") ||
-        !source.ref.startsWith("https://") || !source.branch)) {
+      if (source.type === "local") {
+        if (!relativePath(skill.path) || (skill.deploy_to !== undefined && !deploymentTargets(skill.deploy_to))) {
+          throw new Error(`Invalid local skill path or deployment targets: ${skill.name}`);
+        }
+      } else if (skill.deploy_to !== undefined || (skill.path !== undefined &&
+        (!relativePath(skill.path) || !source.ref.startsWith("https://") || !source.branch))) {
         throw new Error(`Invalid Git skill path or missing branch: ${skill.name}`);
       }
     }
@@ -108,14 +139,74 @@ function resolveCli(): string {
   throw new Error("skills-manager-cli was not found. Install Skills Manager from https://github.com/xingkongliang/skills-manager and add the CLI to PATH.");
 }
 
-type InstalledSkill = { name: string; source_type: string; presets: string[]; deployed_to: string[] };
+type InstalledSkill = { name: string; source_type: string; source_ref?: string; presets: string[]; deployed_to: string[] };
+type ResolvedSkill = ReturnType<typeof flattenSkills>[number];
+type SkillsCli = (args: string[], capture?: boolean) => string;
 
-export function sync(data: Manifest, binary = resolveCli()): void {
+function matchesLocalSource(installed: InstalledSkill | undefined, skill: ResolvedSkill): boolean {
+  if (installed?.source_type !== "local" || !installed.source_ref) return false;
+  try { return realpathSync(installed.source_ref) === skill.source.ref; } catch { return false; }
+}
+
+function reconcileLocalSkills(skills: ResolvedSkill[], cli: SkillsCli, list: () => InstalledSkill[]): void {
+  if (!skills.length) return;
+  const before = new Map(list().map(row => [row.name, row]));
+  const failures = new Map<string, string>();
+
+  for (const skill of skills) {
+    try {
+      const installed = before.get(skill.name);
+      if (!installed) {
+        cli(["skills", "install", skill.source.ref, "--local"]);
+      } else {
+        if (!matchesLocalSource(installed, skill)) {
+          throw new Error(`source conflict: ${installed.source_ref ?? installed.source_type}; expected ${skill.source.ref}`);
+        }
+        const [check] = JSON.parse(cli(["skills", "check", skill.name], true));
+        if (check?.update_status === "update_available") {
+          const [update] = JSON.parse(cli(["skills", "update", skill.name], true));
+          if (!update?.refreshed) {
+            const retained = update?.held_back_removals?.join(", ");
+            throw new Error(retained ? `update held back: ${retained}` : (update?.error ?? "update did not refresh"));
+          }
+        } else if (check?.update_status !== "up_to_date") {
+          throw new Error(check?.last_check_error ?? `unexpected update status: ${check?.update_status}`);
+        }
+      }
+      const missing = skill.deploy_to.filter(agent => !installed?.deployed_to.includes(agent));
+      if (missing.length) {
+        const deploy = ["skills", "deploy", skill.name, ...missing.flatMap(agent => ["--agent", agent])];
+        cli([...deploy, "--dry-run"]);
+        cli(deploy);
+      }
+    } catch (error) {
+      failures.set(skill.name, error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  const after = new Map(list().map(row => [row.name, row]));
+  for (const skill of skills) {
+    if (failures.has(skill.name)) continue;
+    const installed = after.get(skill.name);
+    if (!matchesLocalSource(installed, skill) || skill.deploy_to.some(agent => !installed?.deployed_to.includes(agent))) {
+      failures.set(skill.name, "source or deployment readback failed");
+    }
+  }
+  console.log(`Synced ${skills.length - failures.size}/${skills.length} local skills.`);
+  if (failures.size) throw new Error([...failures].map(([name, failure]) => `${name}: ${failure}`).join("\n"));
+}
+
+export function sync(data: Manifest, binary = resolveCli(), root = dirname(manifestPath), scope: "all" | "local" | "remote" = "all"): void {
   const cli = (args: string[], capture = false) => run([binary, "--json", ...args], capture);
   const list = (): InstalledSkill[] => JSON.parse(cli(["skills", "list"], true));
   run([binary, "--version"]);
-  const skills = flattenSkills(data);
-  const wanted = new Set(skills.map(skill => skill.name));
+  const selected = data.sources.filter(source => scope === "all" || (source.type ?? "remote") === scope);
+  const declared = flattenSkills({ ...data, sources: selected }, root);
+  reconcileLocalSkills(declared.filter(skill => skill.source.type === "local"), cli, list);
+  if (scope === "local") return;
+  const skills = declared.filter(skill => skill.source.type === "remote");
+  const wanted = new Set(data.sources.flatMap(source => source.skills.map(skill => skill.name)));
+  const remoteNames = new Set(skills.map(skill => skill.name));
   const before = list();
   const existing = new Set(before.map(skill => skill.name));
   // Local and internal imports have their own lifecycle.
@@ -134,12 +225,14 @@ export function sync(data: Manifest, binary = resolveCli()): void {
   const presets: { name: string }[] = JSON.parse(cli(["presets", "list"], true));
   const presetNames = new Set(presets.map(preset => preset.name));
   for (const [name, members] of Object.entries(data.presets)) {
+    const desired = scope === "remote" ? members.filter(member => remoteNames.has(member)) : members;
+    if (scope === "remote" && members.length && !desired.length) continue;
     if (!presetNames.has(name)) cli(["presets", "create", name]);
-    const missing = members.filter(member => !current.find(skill => skill.name === member)?.presets.includes(name));
+    const missing = desired.filter(member => !current.find(skill => skill.name === member)?.presets.includes(name));
     if (missing.length) cli(["presets", "add-skill", name, ...missing]);
   }
   for (const name of presetNames) {
-    const extra = current.filter(skill => wanted.has(skill.name) && skill.presets.includes(name) &&
+    const extra = current.filter(skill => remoteNames.has(skill.name) && skill.presets.includes(name) &&
       !data.presets[name]?.includes(skill.name)).map(skill => skill.name);
     if (extra.length) cli(["presets", "remove-skill", name, ...extra]);
   }
@@ -182,7 +275,7 @@ export function add(data: Manifest, ref: string, name?: string, presets: string[
       skill.path = parts.join("/");
     }
   }
-  let source = data.sources.find(source => source.ref === sourceRef);
+  let source = data.sources.find(source => source.type !== "local" && source.ref === sourceRef);
   if (!source) {
     source = { ref: sourceRef, ...(branch ? { branch } : {}), skills: [] };
     data.sources.push(source);
@@ -214,27 +307,38 @@ function main(): void {
     options: {
       name: { type: "string" }, preset: { type: "string", multiple: true },
       file: { type: "string" }, cli: { type: "string" },
-      "dry-run": { type: "boolean" }, help: { type: "boolean", short: "h" },
+      "dry-run": { type: "boolean" }, local: { type: "boolean" }, help: { type: "boolean", short: "h" },
     },
   });
   if (values.help) {
-    console.log("Usage: bun scripts/skill-manager.ts sync [--dry-run]\n       bun scripts/skill-manager.ts add REF [--name NAME] [--preset PRESET]\n       bun scripts/skill-manager.ts remove NAME\nOptions: --file PATH --cli PATH --dry-run");
+    console.log("Usage: bun scripts/skill-manager.ts sync [--local] [--dry-run]\n       bun scripts/skill-manager.ts add REF [--name NAME] [--preset PRESET]\n       bun scripts/skill-manager.ts remove NAME\nOptions: --file PATH --cli PATH --dry-run");
     return;
   }
   const [command, ref] = positionals;
   if (!command || !["sync", "add", "remove"].includes(command) ||
     positionals.length !== (command === "sync" ? 1 : 2)) throw new Error("Use sync, add REF, or remove NAME. See --help.");
   if (command !== "add" && (values.name || values.preset)) throw new Error("--name and --preset apply to add only.");
+  if (values.local && command !== "sync") throw new Error("--local applies to sync only.");
   const path = values.file || manifestPath;
+  const root = dirname(resolve(path));
   const data = readManifest(path);
+  const removesLocal = command === "remove" && data.sources.some(source =>
+    source.type === "local" && source.skills.some(skill => skill.name === ref));
   if (command === "add") add(data, ref!, values.name, values.preset);
   if (command === "remove") remove(data, ref!);
   if (values["dry-run"]) {
-    for (const source of data.sources) console.log(`${source.ref}: ${source.skills.length}`);
-    console.log(`Total: ${flattenSkills(data).length}. Targets: ${data.deploy_to.join(", ") || "library only"}`);
+    for (const source of data.sources) {
+      if (source.type !== "local" && !values.local) console.log(`${source.ref}: ${source.skills.length}`);
+    }
+    const declared = flattenSkills(data, root).filter(skill => !values.local || skill.source.type === "local");
+    for (const skill of declared) {
+      if (skill.source.type !== "local") continue;
+      console.log(`${skill.name}: ${skill.source.ref} -> ${skill.deploy_to.join(", ") || "library only"}`);
+    }
+    console.log(`Total: ${declared.length}. Targets: ${data.deploy_to.join(", ") || "library only"}`);
     return;
   }
-  sync(data, values.cli || resolveCli());
+  if (!removesLocal) sync(data, values.cli || resolveCli(), root, command === "sync" ? (values.local ? "local" : "all") : "remote");
   if (command !== "sync") writeManifest(data, path);
 }
 

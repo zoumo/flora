@@ -19,7 +19,7 @@
 
 使用 Skills Manager 统一管理 skill，flora 保存维护源和安装清单。
 
-- 自有 skill：放在 `skills/<name>/SKILL.md` 或分类目录 `skills/<category>/<name>/SKILL.md`，辅助脚本和资源放在同一目录。
+- 自有 skill：放在 `skills/<name>/SKILL.md` 或分类目录 `skills/<category>/<name>/SKILL.md`，辅助脚本和资源放在同一目录。同步来源在 `skill-manager.yaml` 中标为 `type: local`。
 - 开源 skill：在 [skill-manager.yaml](skill-manager.yaml) 记录来源，由 Skills Manager 获取和更新。
 - 本机中央库、数据库、部署副本由 Skills Manager 管理，不提交到本仓库。
 
@@ -45,6 +45,10 @@ bun run test
 Git 来源的 `ref` 使用仓库 URL。
 子目录 skill 使用相对 `path`，`branch` 指定分支。
 
+本地来源的 `ref` 相对清单目录，`path` 相对 `ref`。
+每个 `path` 必须指向与 `name` 匹配的 skill 目录。
+本地条目可用 `deploy_to` 覆盖顶层部署目标。
+
 `presets` 单独列出每个分组包含的 skill 名称。
 删除 skill 时，脚本也会删除 preset 中的引用。
 
@@ -68,10 +72,13 @@ bun scripts/skill-manager.ts add https://github.com/owner/repo/tree/main/skills/
 bun scripts/skill-manager.ts remove example
 ```
 
-`add` 同步安装、分组和部署后保存清单。
-`remove` 同步删除中央库条目和部署后保存清单。
-`sync` 删除清单外的第三方 skill，并同步清单中的 skill。
-本地或内部来源的 skill 保留。
+`add` 同步第三方 skill 后保存清单。
+`remove` 同步删除第三方条目的中央库副本和部署。
+如果移除本地条目，`remove` 只改清单。
+`sync` 先同步本地 skill，再同步第三方 skill。
+`sync --local` 只同步本地 skill。它安装缺失项、更新同源项，并补齐部署。
+如果同名 skill 的来源不同，命令报告冲突，并保留现有安装。
+`sync` 只删除清单外的第三方 skill。本地或内部来源的 skill 保留。
 `--dry-run` 只展示清单，不修改文件或本机状态。
 
 预览第三方 skill 安装计划（不安装、不部署）：
@@ -80,7 +87,14 @@ bun scripts/skill-manager.ts remove example
 bun scripts/skill-manager.ts sync --dry-run
 ```
 
-安装清单中的 skill，按清单中的 `deploy_to` 部署：
+只预览或同步仓库自有 skill：
+
+```bash
+bun run skill sync --local --dry-run
+bun run skill sync --local
+```
+
+同步清单中的全部 skill：
 
 ```bash
 bun scripts/skill-manager.ts sync

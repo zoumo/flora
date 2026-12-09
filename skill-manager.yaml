@@ -46,6 +46,31 @@ presets:
     - wayfinder
     - writing-for-agents
 sources:
+  - type: local
+    ref: skills
+    skills:
+      - name: codex-sub-thread
+        path: codex-sub-thread
+        deploy_to: [codex]
+      - name: deepmodule-design
+        path: deepmodule-design
+      - name: harness-agent
+        path: harness-agent
+      - name: less-is-more
+        path: less-is-more
+      - name: repo-harness-review
+        path: repo-harness-review
+      - name: super-flora
+        path: super-flora
+  - type: local
+    ref: skills/multiagents
+    skills:
+      - name: best-of-n
+        path: best-of-n
+      - name: design-council
+        path: design-council
+      - name: review-panel
+        path: review-panel
   - ref: anthropics/skills
     skills:
       - name: skill-creator

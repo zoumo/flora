@@ -1,14 +1,25 @@
 import { expect, test } from "bun:test";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { add, remove, loadManifest, readManifest, flattenSkills } from "./skill-manager";
+import { dirname, join, resolve } from "node:path";
+import { add, remove, loadManifest, readManifest, flattenSkills, writeManifest } from "./skill-manager";
 
 const fixture = () => ({ version: 2, deploy_to: ["claude_code", "codex", "grok", "pi"],
   presets: { test: ["keep"] }, sources: [{ ref: "owner/repo", skills: [{ name: "keep" }] }] });
 
-type MockSkill = { name: string; source_type: string; presets: string[]; deployed_to: string[] };
+type MockSkill = { name: string; source_type: string; source_ref?: string; presets: string[]; deployed_to: string[]; update?: string };
 const readState = (path: string): MockSkill[] => JSON.parse(readFileSync(path, "utf8"));
+const readCalls = (path: string): string[][] => readFileSync(path, "utf8").trim().split("\n").map(line => JSON.parse(line));
+
+function declareLocalSkill(file: string, name: string): string {
+  const path = join(dirname(file), "skills", name);
+  mkdirSync(path, { recursive: true });
+  writeFileSync(join(path, "SKILL.md"), `---\nname: ${name}\ndescription: Local test skill.\n---\n`);
+  const manifest = readManifest(file);
+  manifest.sources.push({ type: "local", ref: "skills", skills: [{ name, path: name, deploy_to: ["codex"] }] });
+  writeManifest(manifest, file);
+  return realpathSync(path);
+}
 
 test("A missing CLI reports installation instructions without creating files", () => {
   const home = mkdtempSync(join(tmpdir(), "flora-no-cli-"));
@@ -45,11 +56,24 @@ function sandbox(action: (options: { run: (...args: string[]) => ReturnType<type
     ]));
     writeFileSync(cli, `#!${process.execPath}
 import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';
+import {basename} from 'node:path';
 let a=process.argv.slice(2); appendFileSync(process.env.FLORA_LOG,JSON.stringify(a)+'\\n');
 if(a[0]==='--version'){console.log('test-cli');process.exit(0);}
 a=a.slice(1);let rows=JSON.parse(readFileSync(process.env.FLORA_STATE,'utf8'));let out={};
 if(a[0]==='skills'&&a[1]==='list')out=rows;
-if(a[0]==='skills'&&a[1]==='install')rows.push({name:a[2].split('@').pop(),source_type:'skillssh',presets:[],deployed_to:[]});
+if(a[0]==='skills'&&a[1]==='install'){
+ const local=a.includes('--local');
+ rows.push({name:local?basename(a[2]):a[2].split('@').pop(),source_type:local?'local':'skillssh',source_ref:a[2],presets:[],deployed_to:[]});
+}
+if(a[0]==='skills'&&a[1]==='check'){
+ const row=rows.find(r=>r.name===a[2]);
+ out=[{update_status:row.update?'update_available':'up_to_date'}];
+}
+if(a[0]==='skills'&&a[1]==='update'){
+ const row=rows.find(r=>r.name===a[2]);
+ if(row.update==='held')out=[{refreshed:false,held_back_removals:['library: old.md']}];
+ else {delete row.update;out=[{refreshed:true}];}
+}
 if(a[0]==='skills'&&a[1]==='remove'&&!a.includes('--dry-run'))rows=rows.filter(r=>!a.slice(2).includes(r.name));
 if(a[0]==='skills'&&a[1]==='deploy'){
  if(a.includes('--dry-run')&&process.env.FLORA_REFUSE==='true')process.exit(7);
@@ -110,5 +134,76 @@ test("preview requires no CLI and changes no files", () => {
     expect(run("add","owner/repo@preview","--dry-run").exitCode).toBe(0);
     expect(readFileSync(state,"utf8")).toBe(before);
     expect(readFileSync(file,"utf8")).toBe(text);
+  });
+});
+
+test("Local sources resolve relative to the manifest and reject traversal", () => {
+  sandbox(({ file }) => {
+    const path = declareLocalSkill(file, "personal");
+    const manifest = readManifest(file);
+    expect(flattenSkills(manifest, dirname(file)).find(skill => skill.name === "personal")).toMatchObject({
+      source: { type: "local", ref: path }, deploy_to: ["codex"],
+    });
+    manifest.sources.at(-1)!.skills[0]!.path = "../personal";
+    expect(() => loadManifest(manifest)).toThrow("Invalid local skill path");
+  });
+});
+
+test("Local sync installs from disk, respects overrides, and leaves other skills alone", () => {
+  sandbox(({ run, file, state, log }) => {
+    const path = declareLocalSkill(file, "personal");
+    expect(run("sync", "--local", "--dry-run").stdout?.toString()).toContain(`personal: ${path} -> codex`);
+    expect(existsSync(log)).toBe(false);
+    expect(run("sync", "--local").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "personal")).toMatchObject({
+      source_type: "local", source_ref: path, deployed_to: ["codex"],
+    });
+    expect(readCalls(log)).toContainEqual(["--json", "skills", "install", path, "--local"]);
+    expect(readState(state).find(row => row.name === "obsolete")).toBeDefined();
+    expect(readState(state).find(row => row.name === "keep")?.presets).toEqual(["old"]);
+    const previousCalls = readCalls(log).length;
+    expect(run("sync", "--local").exitCode).toBe(0);
+    expect(readCalls(log).slice(previousCalls).some(call => ["install", "deploy", "update"].includes(call[2] ?? ""))).toBe(false);
+  });
+});
+
+test("A source conflict leaves the old install and still refreshes other local skills", () => {
+  sandbox(({ run, file, state, log }) => {
+    const path = declareLocalSkill(file, "personal");
+    const manifest = readManifest(file);
+    manifest.sources.at(-1)!.skills.push({ name: "internal", path: "internal" });
+    const otherPath = join(dirname(path), "internal");
+    mkdirSync(otherPath);
+    writeFileSync(join(otherPath, "SKILL.md"), "---\nname: internal\n---\n");
+    writeManifest(manifest, file);
+    const original = readState(state);
+    writeFileSync(state, JSON.stringify([...original, {
+      name: "personal", source_type: "local", source_ref: path, presets: ["private"], deployed_to: ["codex"], update: "available",
+    }]));
+    const result = run("sync", "--local");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr?.toString()).toContain("internal: source conflict");
+    expect(readCalls(log)).toContainEqual(["--json", "skills", "update", "personal"]);
+    const after = readState(state);
+    expect(after.find(row => row.name === "personal")).toMatchObject({ presets: ["private"], deployed_to: ["codex"] });
+    expect(after.find(row => row.name === "internal")).toEqual(original.find(row => row.name === "internal"));
+    expect(run("add", "owner/repo@added").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "added")).toBeDefined();
+    expect(run("remove", "personal").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "personal")).toBeDefined();
+    expect(readManifest(file).sources.some(source => source.skills.some(skill => skill.name === "personal"))).toBe(false);
+  });
+});
+
+test("A held-back refresh is reported and prevents third-party cleanup", () => {
+  sandbox(({ run, file, state, log }) => {
+    const path = declareLocalSkill(file, "personal");
+    writeFileSync(state, JSON.stringify([...readState(state), {
+      name: "personal", source_type: "local", source_ref: path, presets: [], deployed_to: ["codex"], update: "held",
+    }]));
+    const result = run("sync");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr?.toString()).toContain("personal: update held back: library: old.md");
+    expect(readCalls(log).some(call => call[2] === "remove")).toBe(false);
   });
 });

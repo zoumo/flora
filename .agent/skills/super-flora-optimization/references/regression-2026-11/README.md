@@ -1,4 +1,4 @@
-# 2026-11 回归基线
+# 2026-11 算法回归基线（旧 flora-flow 窗口）
 
 ## 范围
 
@@ -16,7 +16,9 @@
 
 fixture 不包含原始 JSONL。
 本机 session 改变后，旧 fixture 仍可用于检查算法口径，但不能代替新的抽样核验。
-fixture 覆盖旧名 `spec-to-ship` 时期，发现逻辑必须同时识别两个名称。
+fixture 来自旧 `flora-flow` 运行，只验证指标计算。
+它不验证 `super-flora` 的发现逻辑。
+如果本机 session 已清理，fixture 只保留作算法对照，不能复现 379 个断言。
 
 ## 预期结果
 
@@ -42,9 +44,9 @@ fixture 覆盖旧名 `spec-to-ship` 时期，发现逻辑必须同时识别两�
 在工作区根目录运行：
 
 ```bash
-SKILL_DIR=.agent/skills/flora-flow-session-analysis
+SKILL_DIR=.agent/skills/super-flora-optimization
 FIXTURE="$SKILL_DIR/references/regression-2026-11"
-OUT=/tmp/flora-regression-2026-11
+OUT=/tmp/super-flora-regression-2026-11
 mkdir -p "$OUT"
 
 rtk python3 "$SKILL_DIR/scripts/index_sessions.py" \

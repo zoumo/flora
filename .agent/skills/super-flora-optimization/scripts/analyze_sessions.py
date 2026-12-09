@@ -5,6 +5,7 @@ import argparse
 import collections
 import copy
 import json
+import re
 import statistics
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -73,6 +74,49 @@ CATEGORY_LABELS = {
     "web_search": "Web 搜索",
     "model_edit_untimed": "model/edit/untimed",
 }
+
+PLAYBOOK_NAMES = (
+    "investigate",
+    "design",
+    "fix",
+    "feature",
+    "refactor",
+    "review",
+    "operate",
+    "verify",
+    "ship",
+    "write",
+)
+PLAYBOOK_RE = re.compile(r"playbooks/([a-z][a-z0-9-]*)\.md")
+CORRECTION_MARKERS = (
+    "不对",
+    "错了",
+    "不是",
+    "不是这样",
+    "我问的是",
+    "答非所问",
+    "理解错",
+    "没回答",
+    "重新",
+    "再改",
+    "改成",
+    "漏了",
+    "少了",
+    "多了",
+    "不要这样",
+    "停止",
+    "回退",
+    "撤销",
+    "wrong",
+    "that's wrong",
+    "actually",
+    "instead",
+    "redo",
+    "revert",
+    "stop",
+    "missed",
+    "missing",
+)
 
 
 def apply_overrides(mapping: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
@@ -528,6 +572,69 @@ def attribute_time(
     return output
 
 
+def command_text(value: Any) -> str:
+    if isinstance(value, list):
+        return " ".join(str(item) for item in value)
+    return str(value or "")
+
+
+def playbooks_for_session(
+    session_id: str,
+    sessions: dict[str, dict[str, Any]],
+) -> list[str]:
+    found: set[str] = set()
+    record = sessions[session_id]
+    for event in record["tool_events"]:
+        item = event["item"]
+        if item.get("type") != "CommandExecution":
+            continue
+        text = command_text(item.get("command"))
+        for match in PLAYBOOK_RE.finditer(text):
+            name = match.group(1)
+            if name in PLAYBOOK_NAMES:
+                found.add(name)
+    for message in record["user_messages"]:
+        text = (message.get("text") or "").lower()
+        for name in PLAYBOOK_NAMES:
+            if f"--{name}" in text or f"playbook {name}" in text:
+                found.add(name)
+    return sorted(found)
+
+
+def user_interventions(
+    session_id: str,
+    sessions: dict[str, dict[str, Any]],
+    start: datetime,
+    end: datetime,
+) -> tuple[int, list[dict[str, Any]]]:
+    messages = [
+        message
+        for message in sessions[session_id]["user_messages"]
+        if message.get("prov") == "user"
+        and start <= as_dt(message["ts"]) <= end
+    ]
+    messages.sort(key=lambda message: message["ts"])
+    followups = max(0, len(messages) - 1)
+    candidates: list[dict[str, Any]] = []
+    for message in messages[1:]:
+        text = message.get("text") or ""
+        lower = text.lower()
+        markers = [
+            marker
+            for marker in CORRECTION_MARKERS
+            if marker.lower() in lower
+        ]
+        if markers:
+            candidates.append(
+                {
+                    "sid": session_id,
+                    "ts": message["ts"],
+                    "markers": markers,
+                }
+            )
+    return followups, candidates
+
+
 def attempt_info(
     session_id: str,
     sessions: dict[str, dict[str, Any]],
@@ -547,6 +654,9 @@ def attempt_info(
     )
     records = relevant_records(session_id, sessions, include_resume)
     open_flag = not any(record["end"] is not None for record in records)
+    followups, corrections = user_interventions(
+        session_id, sessions, start, end
+    )
     return {
         "sid": session_id,
         "start": start,
@@ -558,6 +668,9 @@ def attempt_info(
         "tools": tools,
         "attribution": attribute_time(engaged, tools, TICKET_PRIORITY),
         "ranges": ranges,
+        "playbooks": playbooks_for_session(session_id, sessions),
+        "user_followups": followups,
+        "correction_candidates": corrections,
     }
 
 
@@ -587,6 +700,18 @@ def ticket_info(
         for tool in tools
         if tool["category"] == "dev_service"
     ]
+    playbooks = sorted(
+        {
+            playbook
+            for attempt in attempts
+            for playbook in attempt["playbooks"]
+        }
+    )
+    correction_candidates = [
+        candidate
+        for attempt in attempts
+        for candidate in attempt["correction_candidates"]
+    ]
     return {
         "label": ticket["label"],
         "primary": ticket.get("primary") or session_ids[0],
@@ -601,6 +726,11 @@ def ticket_info(
         "attribution": dict(attribution),
         "tools": tools,
         "dev_service": dev_service,
+        "playbooks": playbooks,
+        "user_followups": sum(
+            attempt["user_followups"] for attempt in attempts
+        ),
+        "correction_candidates": correction_candidates,
         "engaged_intervals": merge_intervals(
             [
                 interval
@@ -772,6 +902,9 @@ def serializable_attempt(attempt: dict[str, Any]) -> dict[str, Any]:
         "effort_minutes": attempt["effort_minutes"],
         "open": attempt["open"],
         "attribution": attempt["attribution"],
+        "playbooks": attempt["playbooks"],
+        "user_followups": attempt["user_followups"],
+        "correction_candidates": attempt["correction_candidates"],
         "ranges": [
             {
                 "start": iso(item["start"]),
@@ -848,6 +981,33 @@ def analyze(
         wall = minutes_between(run["start"], run["end"])
         ticket_effort = sum(item["effort_minutes"] for item in tickets) / 60
         ticket_latency = sum(item["latency_minutes"] for item in tickets) / 60
+        root_followups = 0
+        root_corrections: list[dict[str, Any]] = []
+        root_playbooks: set[str] = set()
+        for session_id in run["root_sessions"]:
+            followups, corrections = user_interventions(
+                session_id,
+                sessions,
+                as_dt(run["start"]),
+                as_dt(run["end"]),
+            )
+            root_followups += followups
+            root_corrections.extend(corrections)
+            root_playbooks.update(
+                playbooks_for_session(session_id, sessions)
+            )
+        ticket_corrections = [
+            candidate
+            for ticket in tickets
+            for candidate in ticket["correction_candidates"]
+        ]
+        corrections_by_key = {
+            (candidate["sid"], candidate["ts"]): candidate
+            for candidate in root_corrections + ticket_corrections
+        }
+        run_corrections = sorted(
+            corrections_by_key.values(), key=lambda candidate: candidate["ts"]
+        )
         result = {
             "key": run["key"],
             "project": run.get("project") or "unknown",
@@ -867,6 +1027,17 @@ def analyze(
             "root_task_span_minutes": root["task_span_minutes"],
             "ticket_effort_hours": ticket_effort,
             "ticket_latency_hours": ticket_latency,
+            "playbooks": sorted(
+                root_playbooks
+                | {
+                    playbook
+                    for ticket in tickets
+                    for playbook in ticket["playbooks"]
+                }
+            ),
+            "user_followups": root_followups
+            + sum(ticket["user_followups"] for ticket in tickets),
+            "correction_candidates": run_corrections,
             "root_attribution": root["attribution"],
             "phase": phase,
             "tickets": [
@@ -881,6 +1052,9 @@ def analyze(
                     "effort_minutes": ticket["effort_minutes"],
                     "latency_minutes": ticket["latency_minutes"],
                     "attribution": ticket["attribution"],
+                    "playbooks": ticket["playbooks"],
+                    "user_followups": ticket["user_followups"],
+                    "correction_candidates": ticket["correction_candidates"],
                     "attempts": [
                         serializable_attempt(attempt)
                         for attempt in ticket["attempts"]
@@ -1168,6 +1342,103 @@ def analyze(
             }
         )
 
+    playbook_ticket_counts: collections.Counter[str] = collections.Counter()
+    playbook_run_counts: collections.Counter[str] = collections.Counter()
+    playbook_effort_minutes: dict[str, float] = collections.defaultdict(float)
+    tickets_without_playbook = 0
+    runs_without_playbook = 0
+    for run in runs:
+        if run["playbooks"]:
+            for playbook in run["playbooks"]:
+                playbook_run_counts[playbook] += 1
+        else:
+            runs_without_playbook += 1
+    for ticket in all_tickets:
+        if ticket["playbooks"]:
+            for playbook in ticket["playbooks"]:
+                playbook_ticket_counts[playbook] += 1
+                playbook_effort_minutes[playbook] += ticket["effort_minutes"]
+        else:
+            tickets_without_playbook += 1
+
+    correction_candidates = [
+        candidate
+        for run in runs
+        for candidate in run["correction_candidates"]
+    ]
+    correction_sessions = sorted(
+        {candidate["sid"] for candidate in correction_candidates}
+    )
+    followup_total = sum(run["user_followups"] for run in runs)
+    multi_attempt_tickets = sum(
+        1 for ticket in all_tickets if len(ticket["attempts"]) > 1
+    )
+
+    if correction_candidates:
+        recommendations.append(
+            {
+                "topic": "用户纠正候选",
+                "evidence": (
+                    f"{len(correction_candidates)} 条候选，涉及 "
+                    f"{len(correction_sessions)} 个 session"
+                ),
+                "target": "skills/super-flora/SKILL.md 或对应 playbook",
+                "action": (
+                    "回读候选 session 的上下文，区分正常新指令、路由错误、"
+                    "约束遗漏和实现返工。确认原因后再修改 super-flora。"
+                ),
+                "validation": "用同类任务重跑，比较用户后续介入次数和返工次数。",
+            }
+        )
+    if tickets_without_playbook or runs_without_playbook:
+        recommendations.append(
+            {
+                "topic": "未识别 playbook 的 run 或 ticket",
+                "evidence": (
+                    f"{runs_without_playbook} 个 run，"
+                    f"{tickets_without_playbook} 张 ticket"
+                ),
+                "target": "skills/super-flora/SKILL.md Playbooks",
+                "action": (
+                    "抽查这些 run，确认是未读取 playbook、名称识别缺口，"
+                    "还是任务本身不需要 playbook。"
+                ),
+                "validation": "用同一批 run 重跑发现逻辑，确认识别结果稳定。",
+            }
+        )
+    if playbook_effort_minutes:
+        top_playbook, top_minutes = max(
+            playbook_effort_minutes.items(), key=lambda item: item[1]
+        )
+        recommendations.append(
+            {
+                "topic": "耗时最高的 playbook",
+                "evidence": (
+                    f"{top_playbook}，{top_minutes / 60:.1f} h，"
+                    f"{playbook_ticket_counts[top_playbook]} 张 ticket"
+                ),
+                "target": f"skills/super-flora/playbooks/{top_playbook}.md",
+                "action": (
+                    "抽查该 playbook 的 ticket 长尾，优先修改耗时最高步骤的"
+                    "输入、验证或停止条件。"
+                ),
+                "validation": "用代表性任务重跑，比较 ticket effort 和返工次数。",
+            }
+        )
+    if multi_attempt_tickets:
+        recommendations.append(
+            {
+                "topic": "多 attempt ticket",
+                "evidence": f"{multi_attempt_tickets} 张 ticket",
+                "target": "skills/super-flora/SKILL.md Multi-agent",
+                "action": (
+                    "检查重试、接管和 fresh subagent 的边界。"
+                    "把稳定的接管条件写入 skill，减少重复尝试。"
+                ),
+                "validation": "用失败或中断场景重跑，确认 attempt 数下降。",
+            }
+        )
+
     summary = {
         "runs": len(runs),
         "tickets_allocated": len(all_tickets),
@@ -1218,6 +1489,7 @@ def analyze(
         "mapping": {
             "name": mapping.get("name") or "",
             "analysis": mapping.get("analysis") or {},
+            "selection": mapping.get("selection") or {},
         },
         "summary": summary,
         "distribution": {
@@ -1248,6 +1520,39 @@ def analyze(
             "root_total_minutes": sum(root_category.values()),
         },
         "projects": project_stats,
+        "friction": {
+            "followup_user_messages": followup_total,
+            "correction_candidates": len(correction_candidates),
+            "correction_sessions": correction_sessions,
+            "multi_attempt_tickets": multi_attempt_tickets,
+            "tickets_without_playbook": tickets_without_playbook,
+            "runs_without_playbook": runs_without_playbook,
+            "playbook_run_counts": dict(
+                sorted(
+                    playbook_run_counts.items(),
+                    key=lambda item: item[1],
+                    reverse=True,
+                )
+            ),
+            "playbook_ticket_counts": dict(
+                sorted(
+                    playbook_ticket_counts.items(),
+                    key=lambda item: item[1],
+                    reverse=True,
+                )
+            ),
+            "playbook_effort_hours": {
+                playbook: minutes / 60
+                for playbook, minutes in sorted(
+                    playbook_effort_minutes.items(),
+                    key=lambda item: item[1],
+                    reverse=True,
+                )
+            },
+            "playbook_effort_note": (
+                "同一 ticket 命中多个 playbook 时，effort 会在多个类别重复计。"
+            ),
+        },
         "recommendations": recommendations,
         "runs": [],
         "long_tail": {
@@ -1323,7 +1628,7 @@ def analyze(
 def markdown_report(report: dict[str, Any], timezone_name: str) -> str:
     summary = report["summary"]
     lines: list[str] = []
-    lines.append("# Codex flora-flow Session 分析")
+    lines.append("# Codex super-flora 优化分析")
     lines.append("")
     lines.append(f"- 生成时间：{report['generated_at']}")
     lines.append(f"- 映射名称：{report['mapping']['name'] or '未命名'}")
@@ -1350,6 +1655,21 @@ def markdown_report(report: dict[str, Any], timezone_name: str) -> str:
     lines.append(
         f"本报告分析 {summary['runs']} 个 run，分配 {summary['tickets_allocated']} 张 ticket。"
     )
+    lines.append(
+        "run 按 start 降序选择。默认只分析最新正式 run；同一窗口的其他候选应在 mapping 中人工排除。"
+    )
+    selection = (report.get("mapping") or {}).get("selection") or {}
+    if selection:
+        mode = selection.get("mode") or "unspecified"
+        latest_runs = selection.get("latest_runs")
+        excluded = selection.get("excluded_sessions") or []
+        reason = selection.get("reason") or ""
+        lines.append(
+            f"最新 run 选择方式：{mode}；最新 run 数：{latest_runs or 1}；"
+            f"排除 session：{len(excluded)} 个。"
+        )
+        if reason:
+            lines.append(f"选择理由：{reason}")
     lines.append(
         "ticket effort 是各 attempt 的活跃区间之和。ticket latency 是首个 attempt 开始到最后 attempt 结束的日历时长。"
     )
@@ -1426,6 +1746,45 @@ def markdown_report(report: dict[str, Any], timezone_name: str) -> str:
                 f"{ticket['effort_minutes']:.1f}m | {ticket['latency_minutes']:.1f}m | "
                 f"{len(ticket['attempts'])} | {note} |"
             )
+    lines.append("")
+    friction = report.get("friction") or {}
+    lines.append("## 摩擦与返工")
+    lines.append("")
+    lines.append(
+        f"- 用户后续消息：{friction.get('followup_user_messages', 0)} 条。"
+    )
+    lines.append(
+        f"- 用户纠正候选：{friction.get('correction_candidates', 0)} 条，"
+        f"涉及 {len(friction.get('correction_sessions') or [])} 个 session。"
+    )
+    lines.append(
+        "纠正候选只按文本信号生成，不能直接当作返工。必须回读上下文。"
+    )
+    lines.append(
+        f"- 多 attempt ticket：{friction.get('multi_attempt_tickets', 0)} 张。"
+    )
+    lines.append(
+        f"- 未识别 playbook 的 run：{friction.get('runs_without_playbook', 0)} 个；"
+        f"ticket：{friction.get('tickets_without_playbook', 0)} 张。"
+    )
+    playbook_runs = friction.get("playbook_run_counts") or {}
+    playbook_counts = friction.get("playbook_ticket_counts") or {}
+    playbook_effort = friction.get("playbook_effort_hours") or {}
+    if playbook_runs or playbook_counts:
+        lines.append("")
+        lines.append("| Playbook | Run 数 | Ticket 数 | Ticket effort |")
+        lines.append("| --- | ---: | ---: | ---: |")
+        for playbook in sorted(
+            set(playbook_runs) | set(playbook_counts),
+            key=lambda name: (-playbook_effort.get(name, 0), name),
+        ):
+            lines.append(
+                f"| {playbook} | {playbook_runs.get(playbook, 0)} | "
+                f"{playbook_counts.get(playbook, 0)} | "
+                f"{playbook_effort.get(playbook, 0):.1f} h |"
+            )
+        lines.append("")
+        lines.append(friction.get("playbook_effort_note") or "")
     lines.append("")
     lines.append("## 分布")
     lines.append("")
@@ -1529,14 +1888,18 @@ def markdown_report(report: dict[str, Any], timezone_name: str) -> str:
             f"{values['ticket_effort_hours']:.1f}h | {values['median_ticket_minutes']:.1f}m |"
         )
     lines.append("")
-    lines.append("## 结论与建议")
+    lines.append("## 优化建议")
     lines.append("")
     recommendations = report.get("recommendations") or []
     if recommendations:
         for item in recommendations:
-            lines.append(
-                f"- {item['topic']}：{item['evidence']}。{item['action']}"
-            )
+            text = f"- {item['topic']}：{item['evidence']}。"
+            if item.get("target"):
+                text += f"目标：`{item['target']}`。"
+            text += f"动作：{item['action']}"
+            if item.get("validation"):
+                text += f"验证：{item['validation']}"
+            lines.append(text)
     else:
         lines.append("- 未生成自动建议。按人工核验清单检查原始 session。")
     lines.append("")
@@ -1552,10 +1915,13 @@ def markdown_report(report: dict[str, Any], timezone_name: str) -> str:
         "3. 检查跨夜 idle、共享 worktree 导致的 dependency wait、remote-compact/retry。"
     )
     lines.append(
-        "4. 检查嵌套 flora-flow、handoff、finish-gaps 和重复 fork 线程是否已合并。"
+        "4. 检查嵌套 super-flora、handoff、finish-gaps 和重复 fork 线程是否已合并。"
     )
     lines.append(
-        "5. 检查长命令分类。命令包装、make target 和脚本名称可能改变测试与构建的归类。"
+        "5. 回读用户纠正候选，确认是路由、约束、实现还是正常的新指令。"
+    )
+    lines.append(
+        "6. 检查长命令分类。命令包装、make target 和脚本名称可能改变测试与构建的归类。"
     )
     lines.append("")
     if report["warnings"]:
@@ -1573,7 +1939,7 @@ def markdown_report(report: dict[str, Any], timezone_name: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Analyze reviewed Codex flora-flow run mappings."
+        description="Analyze reviewed Codex super-flora run mappings."
     )
     parser.add_argument("--index", required=True, help="Index from index_sessions.py")
     parser.add_argument("--mapping", required=True, help="Reviewed run mapping JSON")

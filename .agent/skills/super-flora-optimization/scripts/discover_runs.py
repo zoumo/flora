@@ -21,9 +21,8 @@ from common import (
 )
 
 
-SKILL_NAME = "flora-flow"
-LEGACY_SKILL_NAME = "spec-to-ship"
-SKILL_NAMES = (SKILL_NAME, LEGACY_SKILL_NAME)
+SKILL_NAME = "super-flora"
+SKILL_NAMES = (SKILL_NAME,)
 STRONG_MARKERS = tuple(
     marker
     for name in SKILL_NAMES
@@ -37,6 +36,11 @@ STRONG_MARKERS = tuple(
 IMPLEMENT_MARKERS = ("$implement", "`implement`", " implement skill", "实现 skill")
 ANALYSIS_MARKERS = ("分析", "统计", "回顾", "analyze", "analysis", "report")
 MAINTENANCE_MARKERS = ("优化", "修改", "更新", "维护", "improve", "update")
+SUPER_FLORA_PATH_MARKERS = (
+    "super-flora/SKILL.md",
+    "super-flora/playbooks/",
+    "super-flora/execution/",
+)
 
 
 def strong_hit(text: str) -> bool:
@@ -51,6 +55,12 @@ def first_meaningful_line(text: str) -> str:
         value = re.sub(r"^\[[^\]]+\]\([^)]+\)\s*", "", value)
         return value[:100]
     return ""
+
+
+def command_text(value: Any) -> str:
+    if isinstance(value, list):
+        return " ".join(str(item) for item in value)
+    return str(value or "")
 
 
 def strong_evidence(record: dict[str, Any]) -> list[dict[str, Any]]:
@@ -96,6 +106,19 @@ def strong_evidence(record: dict[str, Any]) -> list[dict[str, Any]]:
                     "tool": delegation.get("tool"),
                     "source_thread_id": delegation.get("source_thread_id"),
                     "text": delegation["input"][:4000],
+                }
+            )
+    for event in record["tool_events"]:
+        item = event["item"]
+        if item.get("type") != "CommandExecution":
+            continue
+        text = command_text(item.get("command"))
+        if any(marker in text for marker in SUPER_FLORA_PATH_MARKERS):
+            output.append(
+                {
+                    "source": "command",
+                    "ts": event["ts"],
+                    "text": text[:4000],
                 }
             )
     return sorted(output, key=lambda item: item["ts"])
@@ -285,8 +308,15 @@ def root_metadata(anchor: dict[str, Any], sessions: dict[str, dict[str, Any]]) -
         if item.get("title"):
             title = item["title"]
             break
-    if not title and first_evidence:
+    if not title:
+        for message in record["user_messages"]:
+            if message.get("prov") == "user" and message.get("text"):
+                title = first_meaningful_line(message["text"])
+                break
+    if not title and first_evidence and first_evidence["source"] != "command":
         title = first_meaningful_line(first_evidence.get("text", ""))
+    if not title:
+        title = "super-flora run"
     local = as_dt(start).astimezone(ZoneInfo("Asia/Shanghai"))
     key = f"{local.month:02d}/{local.day:02d} {project}"
     if title:
@@ -377,6 +407,9 @@ def build_draft(
         for fingerprint, roots in fingerprint_groups.items()
         if len(set(roots)) > 1
     }
+    run_candidates.sort(
+        key=lambda candidate: candidate["run"]["start"], reverse=True
+    )
     draft = {
         "schema_version": 1,
         "name": "discovered draft; review before analysis",
@@ -396,11 +429,12 @@ def markdown_candidates(
     weak_mentions: int,
 ) -> str:
     lines = [
-        "# flora-flow run 候选（兼容旧名 spec-to-ship）",
+        "# super-flora run 候选",
         "",
         f"- 候选 run：{len(draft['runs'])}",
         f"- 弱提及但不自动纳入：{weak_mentions}",
         f"- 重复指纹组：{len(review['duplicate_groups'])}",
+        "- 排序：按 start 降序；先核验最新正式 run。",
         "",
         "## 候选表",
         "",
@@ -445,7 +479,7 @@ def markdown_candidates(
     lines.append("1. 删除讨论、维护、统计和当前分析 session。")
     lines.append("2. 合并 handoff、finish-gaps、重复 fork 和同一 run 的多个 root。")
     lines.append("3. 把 take-over、remote-compact 和 retry session 放到同一 ticket 的 attempts。")
-    lines.append("4. 拆分嵌套 flora-flow run。")
+    lines.append("4. 拆分嵌套 super-flora run。")
     lines.append("5. 修正 run key、project、start、end、ticket status 和 note。")
     lines.append("")
     return "\n".join(lines)
@@ -453,7 +487,7 @@ def markdown_candidates(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Discover candidate Codex flora-flow runs from an index."
+        description="Discover candidate Codex super-flora runs from an index."
     )
     parser.add_argument("--index", required=True)
     parser.add_argument("--out-mapping", required=True)

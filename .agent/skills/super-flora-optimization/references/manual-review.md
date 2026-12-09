@@ -2,16 +2,25 @@
 
 自动发现只提供两类候选：
 
-- 有强 `flora-flow` 证据的 session。
+- 有强 `super-flora` 证据的 session。
 - 可由标签和父子关系推断的 ticket session。
 
-发现逻辑同时接受旧名 `spec-to-ship`。
 自动发现不判断正式运行范围。
 下列项目必须人工确认。
 
+## 0. 选择最新 run
+
+- 按 `start` 降序排列候选。
+- 先核验最新一个正式 run。
+- 用户要求最新 N 个 run 时，按顺序取前 N 个正式 run。
+- 最新 run 仍在执行时，保留 `running` 和 `partial`。
+- 不要为了凑数量把旧 `flora-flow` 或 `spec-to-ship` run 并入统计。
+- 如果 `AGENTS.md` 写明自动加载 `super-flora`，但 session 没有读取 skill 文件，按弱证据人工判断是否纳入。
+
 ## 1. 核验 run 边界
 
-- 确认用户明确启动或继续 `flora-flow`。
+- 确认用户明确启动或继续 `super-flora`。
+- 确认命令读取了 `super-flora` 的 `SKILL.md`、playbook 或 execution skill。
 - 确认 root session 执行 ticket 拆分或编排，不只讨论方法。
 - 确认 run 的首个有效证据早于或等于 `start`。
 - 确认 run 的 `end` 覆盖最后一个有效 root 或 ticket 事件。
@@ -19,7 +28,7 @@
 
 删除下列候选：
 
-- 询问 `flora-flow` 用法。
+- 询问 `super-flora` 用法。
 - 修改或维护 skill。
 - 讨论历史统计。
 - 当前分析 session。
@@ -32,7 +41,7 @@
 - 确认 planning、handoff 和 finish-gaps 线程属于同一 run。
 - 检查同一 run 是否被候选发现拆成两个 root。
 - 检查父线程是否只发送初始 prompt，没有参与后续编排。
-- 检查子线程是否独立执行了另一套 `flora-flow`。
+- 检查子线程是否独立执行了另一套 `super-flora`。
 
 独立执行的子线程写入新 run。
 共享同一 ticket 集合的接管线程写入同一 run。
@@ -137,7 +146,7 @@ root wait 只扣除 `wait_threads`。
 
 出现下列证据时检查嵌套：
 
-- root 在一个 `flora-flow` ticket 中启动另一个 `flora-flow`。
+- root 在一个 `super-flora` ticket 中启动另一个 `super-flora`。
 - 子 run 有独立 ticket 集合。
 - 父子 run 同时有 active 区间。
 
@@ -180,7 +189,7 @@ root wait 只扣除 `wait_threads`。
 
 当前分析 session 可能出现下列强标记：
 
-- user 要求分析 `flora-flow`。
+- user 要求分析 `super-flora`。
 - 读取本 skill。
 - 运行 `discover_runs.py`。
 - 讨论 ticket 统计。
@@ -193,6 +202,7 @@ root wait 只扣除 `wait_threads`。
 提交报告前逐项确认：
 
 - 每个 run key 唯一。
+- `selection` 已记录最新 run 的选择方式和排除 session。
 - 每个 ticket label 在 run 内唯一。
 - `primary` 属于 `sessions`。
 - 所有 session ID 存在于索引。
@@ -201,3 +211,28 @@ root wait 只扣除 `wait_threads`。
 - 所有 `partial` run 都有说明。
 - 所有 `nested`、`handoff_merged` 和 `remote_compact` 都有证据。
 - 报告中的异常 session ID 与 mapping 一致。
+
+## 15. 用户纠正候选
+
+脚本只给出候选。逐条回读上下文，判断属于哪一类：
+
+- 正常的新指令或范围变化。
+- 路由错误。用户要求的 playbook 与实际选择不一致。
+- 约束遗漏。用户补充了先前没有写明的限制。
+- 实现返工。预期结果与实际结果不一致。
+- 验证缺口。结果未按用户要求核对。
+
+只有后三类可以写成 `super-flora` 的改进证据。
+在报告中写 session ID、时间和判断，不粘贴用户原文。
+
+## 16. 优化建议
+
+每条建议至少写：
+
+- 证据：数值、run/ticket 或 session ID。
+- 目标：`skills/super-flora/SKILL.md` 或具体 playbook。
+- 动作：准备修改的句子、步骤或约束。
+- 验证：用哪个任务或指标确认改进。
+
+优先合并同一原因的多个证据。
+不要为单个偶发 session 增加通用规则。

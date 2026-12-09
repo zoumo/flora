@@ -10,16 +10,36 @@
 
 ### Run
 
-一次正式执行 `flora-flow` 的编排范围。
-旧名 `spec-to-ship` 也归入同一 run 定义。
+一次正式执行 `super-flora` 的编排范围。
 一个 run 包含至少一个 root session，以及人工分配的 ticket。
 讨论、维护和当前分析 session 不属于 run。
 
+### 最新 run
+
+默认按 `start` 降序选择最新正式 run。
+先检查同一窗口内的全部候选，再排除讨论、维护和弱提及 session。
+最新 run 仍在执行时，保留 `running` 和 `partial`。
+用户要求最新 N 个 run 时，按 `start` 降序取前 N 个正式 run。
+
+### 强证据
+
+发现逻辑接受下列强证据：
+
+- 用户显式调用 `$super-flora` 或 `/super-flora`。
+- 命令读取 `super-flora/SKILL.md`、`super-flora/playbooks/` 或
+  `super-flora/execution/`。
+- 委派 prompt 或创建线程 prompt 引用 `super-flora`。
+
+很多 Home Repo 由 `AGENTS.md` 自动加载 `super-flora`，用户 prompt 不一定出现
+`$super-flora`。命令读取 skill 文件同样是正式运行的证据。
+强证据只生成候选。维护、讨论和当前分析 session 仍由人工排除。
+
 ### Ticket
 
-`flora-flow` 产生的一张实现 ticket。
+`super-flora` 产生的一张实现 ticket。
 一个 ticket 包含一个或多个 attempt session。
 `primary` 是报告代表线程，不改变 attempt 的统计范围。
+ticket 可以为空。没有 ticket 的 run 只统计 root。
 
 ### Attempt
 
@@ -31,6 +51,21 @@
 - finish-gaps 补齐。
 - handoff 到新线程。
 - 同一实现被 fork 到多个线程。
+
+### Playbook 命中
+
+脚本从 root 和 ticket attempt 的命令及用户消息识别 playbook。
+命令里出现 `skills/super-flora/playbooks/<name>.md` 时，记一次命中。
+用户消息里出现 `--<name>` 或 `playbook <name>` 时，记一次命中。
+命中只表示证据，不表示实际执行质量。
+同一 run 或 ticket 命中多个 playbook 时，effort 会在多个类别重复计。
+
+### 用户纠正候选
+
+脚本统计 root 和 ticket 的用户消息，并按文本信号生成纠正候选。
+候选信号包括“不对”“改成”“重新”“漏了”“wrong”“instead”等。
+候选不是缺陷结论。
+必须回读上下文，区分新指令、路由错误、约束遗漏和实现返工。
 
 ## Session 关系
 
@@ -247,7 +282,7 @@ run 或 ticket 集合未完整采集。
 
 ### nested
 
-该 run 是另一个 `flora-flow` 执行的一部分。
+该 run 是另一个 `super-flora` 执行的一部分。
 此 flag 用于提醒重叠。脚本不自动删除嵌套双重计时。
 
 ### handoff_merged
@@ -260,6 +295,25 @@ run 合并了 handoff、finish-gaps 或接管线程。
 执行中有 remote-compact 或接管。
 此 flag 是核验证据。attempt 合并由 `sessions` 决定。
 
+## 优化建议口径
+
+每条建议必须包含四项：
+
+- 证据：数值、run/ticket 或 session ID。
+- 目标：`skills/super-flora/SKILL.md` 或某个 playbook 文件。
+- 动作：准备修改的行为、步骤或约束。
+- 验证：用哪个任务或指标确认改进。
+
+优先处理满足下列条件的建议：
+
+- 同一问题出现在多个 run。
+- 问题同时影响 effort 和 latency。
+- 问题能归到 `super-flora` 的具体章节或 playbook。
+- 问题有可复现的用户输入。
+
+不要只根据一个 session 的文本片段修改 skill。
+不要把正常的新需求写成返工。
+
 ## 已知边界
 
 - Codex JSONL schema 可能变化。schema 未识别时，先更新索引器。
@@ -268,4 +322,4 @@ run 合并了 handoff、finish-gaps 或接管线程。
 - 同一 worktree 的依赖等待可能出现在多个 session。
 - 嵌套 run 的工时可以重叠。报告必须说明。
 - 归档时间不等于完成时间。完成状态以 turn 和人工证据为准。
-- 回归 fixture 依赖本机原始 session。fixture 不证明任意窗口可复现。
+- 回归 fixture 依赖本机原始 session，且只覆盖旧窗口。fixture 不证明 `super-flora` 发现逻辑可复现。

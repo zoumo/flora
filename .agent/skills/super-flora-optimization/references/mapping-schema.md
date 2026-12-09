@@ -8,6 +8,27 @@
 脚本不自动读取 discovered draft。
 `analyze_sessions.py` 必须先读取 mapping，再应用 overrides。
 
+## Selection
+
+可选字段，记录最新 run 的选择依据：
+
+```json
+{
+  "selection": {
+    "mode": "latest",
+    "latest_runs": 1,
+    "excluded_sessions": [
+      "01a1..."
+    ],
+    "reason": "latest formal run; current analysis session excluded"
+  }
+}
+```
+
+`mode` 写 `latest`、`latest_n` 或 `window`。
+`excluded_sessions` 写被排除的当前分析、维护和讨论 session。
+脚本只把该字段写入报告，不参与计算。
+
 ## Mapping
 
 最小结构：

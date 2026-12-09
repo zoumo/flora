@@ -1,0 +1,48 @@
+skills/super-flora/playbooks/design.md
+  s_7e80931f56f2e0::t_726f2b65c45514 15
+skills/super-flora/playbooks/investigate.md
+  s_7e80931f56f2e0::t_aa59f12e6df70f 5
+scripts/check-skill-references.test.ts
+  s_7e80931f56f2e0::t_aa59f12e6df70f 1-51
+skills/README.md
+  s_7e80931f56f2e0::t_aa59f12e6df70f 10-13
+package.json
+  s_7e80931f56f2e0::t_aa59f12e6df70f 11
+skills/super-flora/playbooks/review.md
+  s_7e80931f56f2e0::t_726f2b65c45514 11
+scripts/check-skill-references.ts
+  s_7e80931f56f2e0::t_80278349261875 14-15
+  s_7e80931f56f2e0::t_aa59f12e6df70f 1-13,16-59
+skills/super-flora/playbooks/fix.md
+  s_7e80931f56f2e0::t_aa59f12e6df70f 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "95872a23c3a41d81fefae4c716940c138ec6c8ac",
+  "prompts": {},
+  "sessions": {
+    "s_7e80931f56f2e0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24d4d-5180-7181-bfcc-5fbc3670709f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0b67c3019f8823": 29,
+    "t_3de298619246c3": 29,
+    "t_425ab9b592bb4c": 24,
+    "t_4ffaa731b22490": 29,
+    "t_5fe6b68c45a184": 29,
+    "t_718baa2aa56a6d": 29,
+    "t_726f2b65c45514": 17,
+    "t_7b8045b9eba790": 29,
+    "t_80278349261875": 21,
+    "t_aa59f12e6df70f": 21,
+    "t_bbe73384e4ddc6": 29,
+    "t_bfe393b92404a7": 22
+  }
+}

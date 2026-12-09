@@ -1,0 +1,141 @@
+.agent/skills/super-flora-optimization/references/optimization.md
+  s_7e80931f56f2e0::t_40402d6032b096 25
+  s_7e80931f56f2e0::t_cb0d7f5a888419 1-24,26-72
+.agent/skills/super-flora-optimization/scripts/index_sessions.py
+  s_7e80931f56f2e0::t_a907047460f91b 1-430
+.agent/skills/super-flora-optimization/scripts/check_regression.py
+  s_7e80931f56f2e0::t_9fa2e3cfa58a71 1-200
+.agent/skills/super-flora-optimization/references/method.md
+  s_7e80931f56f2e0::t_055768956eca90 298-316,325
+  s_7e80931f56f2e0::t_e4b0fd2c45de53 55-56,58-60,62-64,66-69
+  s_7e80931f56f2e0::t_a6bfe1cf835fac 24-36
+  s_7e80931f56f2e0::t_4974cf03f07fea 57,61,65
+  s_7e80931f56f2e0::t_46b27e25f96661 285
+  s_7e80931f56f2e0::t_79621a2fb5a602 1-23,37-54,70-284,286-297,317-324
+.agent/skills/super-flora-optimization/references/manual-review.md
+  s_7e80931f56f2e0::t_6413d42f1d9126 18
+  s_7e80931f56f2e0::t_136fd750a99631 205
+  s_7e80931f56f2e0::t_141a52120e0b43 23
+  s_7e80931f56f2e0::t_13775c81084951 1-10,20-22,24-204,206-213
+  s_7e80931f56f2e0::t_bd7af9865d9783 214-238
+  s_7e80931f56f2e0::t_3f9e95c5381caf 11-17,19
+.agent/skills/super-flora-optimization/scripts/discover_runs.py
+  s_7e80931f56f2e0::t_97fe884687b230 39-43,60-65,109-121
+  s_7e80931f56f2e0::t_15fc91ebdad5fa 311-316,318-319
+  s_7e80931f56f2e0::t_cd2abf459ced80 1-38,44-59,66-108,122-310,317,320-530
+.agent/skills/super-flora-optimization/references/report-template.md
+  s_7e80931f56f2e0::t_5f1995b59e67fc 87,91-93,96-113,132,151,168,212,225,231-234,246,248
+  s_7e80931f56f2e0::t_0c9bd2800d4686 238-243
+  s_7e80931f56f2e0::t_1a3187776ec645 228
+  s_7e80931f56f2e0::t_d27525e084f6aa 1-86,88-90,114-131,133-150,152-167,169-211,213-224,226-227,229-230,235-237,244-245,247,249-261
+  s_7e80931f56f2e0::t_7d968dc86cae96 94-95
+.agent/skills/super-flora-optimization/SKILL.md
+  s_7e80931f56f2e0::t_5b38e93ac719aa 12,41
+  s_7e80931f56f2e0::t_2a4a698e2d394f 13
+  s_7e80931f56f2e0::t_fb34d183f7d3d0 1-11,14-40,42-120,122-156,159-208,210
+  s_7e80931f56f2e0::t_75b894adb009bd 121
+  s_7e80931f56f2e0::t_50003e2efd2c31 157-158,209
+.agent/skills/super-flora-optimization/references/regression-2026-11/README.md
+  s_7e80931f56f2e0::t_774e2bb7920389 1-20,22-151
+  s_7e80931f56f2e0::t_801c5da7fe6981 21
+.agent/skills/super-flora-optimization/references/mapping-schema.md
+  s_7e80931f56f2e0::t_3f92c0bb201020 1-271
+.agent/skills/super-flora-optimization/scripts/analyze_sessions.py
+  s_7e80931f56f2e0::t_3cbdcb5363787e 986,996-998,1031-1032
+  s_7e80931f56f2e0::t_1a38e178424c12 1750-1766,1769,1771-1772,1774,1781,1784-1788
+  s_7e80931f56f2e0::t_5b61cffb1ef479 575-637,657-659,671-673
+  s_7e80931f56f2e0::t_8b78cf593a3495 1492
+  s_7e80931f56f2e0::t_b212d553217652 1529-1536
+  s_7e80931f56f2e0::t_3f5691f88b97dc 1-93,95,100-574,638-656,660-670,674-702,715-728,734-904,908-983,1011-1029,1041-1054,1058-1344,1442-1491,1493-1522,1556-1630,1632-1656,1660,1673-1749,1789-1890,1892-1895,1903-1917,1919-1920,1925-1941,1943-2020
+  s_7e80931f56f2e0::t_30915ed15bff52 94,96-99
+  s_7e80931f56f2e0::t_a14dcda4d31420 703-714,729-733
+  s_7e80931f56f2e0::t_bdb1aec436799a 1030,1033-1037,1055-1057
+  s_7e80931f56f2e0::t_12eeabb991494f 1523-1528,1537-1555
+  s_7e80931f56f2e0::t_73f5e4c47b3c91 1345,1347-1348,1356-1365,1368-1371,1373-1392,1394-1395,1401-1441
+  s_7e80931f56f2e0::t_4d093e357e23b7 1346,1349-1355,1366-1367,1372,1393,1396-1400
+  s_7e80931f56f2e0::t_5319a8b55fa23f 984-985,987-995,999-1010,1038-1040
+  s_7e80931f56f2e0::t_f7718a0848c5fc 1661-1672
+  s_7e80931f56f2e0::t_f8e96474c0639b 1767-1768,1770,1775-1776
+  s_7e80931f56f2e0::t_f6d77c88cffcb0 1631,1657-1659
+  s_7e80931f56f2e0::t_4f9558690bd874 1773,1777-1780,1782-1783
+  s_7e80931f56f2e0::t_50add0a54e09b8 1891,1896-1902,1921-1924
+  s_7e80931f56f2e0::t_2c5f1618682501 1918
+  s_7e80931f56f2e0::t_16e4b58a33c2a7 905-907
+  s_7e80931f56f2e0::t_a326d84fd2493b 1942
+.claude/skills/super-flora-optimization
+  s_7e80931f56f2e0::t_32cea89ad432e6 1
+.codex/skills/super-flora-optimization
+  s_7e80931f56f2e0::t_8377c257373ef1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1ce5183fdfe1de5a8fe4efb79cb0c7f29bd7b455",
+  "prompts": {},
+  "sessions": {
+    "s_7e80931f56f2e0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24d4d-5180-7181-bfcc-5fbc3670709f",
+        "model": "group/worker"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_055768956eca90": 4,
+    "t_0c9bd2800d4686": 4,
+    "t_12eeabb991494f": 4,
+    "t_136fd750a99631": 4,
+    "t_13775c81084951": 4,
+    "t_141a52120e0b43": 4,
+    "t_15fc91ebdad5fa": 4,
+    "t_16e4b58a33c2a7": 4,
+    "t_1a3187776ec645": 4,
+    "t_1a38e178424c12": 4,
+    "t_2a4a698e2d394f": 4,
+    "t_2c5f1618682501": 4,
+    "t_30915ed15bff52": 4,
+    "t_3cbdcb5363787e": 4,
+    "t_3f5691f88b97dc": 4,
+    "t_3f92c0bb201020": 4,
+    "t_3f9e95c5381caf": 4,
+    "t_40402d6032b096": 4,
+    "t_46b27e25f96661": 4,
+    "t_4974cf03f07fea": 4,
+    "t_4d093e357e23b7": 4,
+    "t_4f9558690bd874": 4,
+    "t_50003e2efd2c31": 4,
+    "t_50add0a54e09b8": 4,
+    "t_5319a8b55fa23f": 4,
+    "t_5b38e93ac719aa": 4,
+    "t_5b61cffb1ef479": 4,
+    "t_5f1995b59e67fc": 4,
+    "t_6413d42f1d9126": 4,
+    "t_720d8702480b48": 11,
+    "t_73f5e4c47b3c91": 4,
+    "t_75b894adb009bd": 4,
+    "t_774e2bb7920389": 4,
+    "t_79621a2fb5a602": 4,
+    "t_7d968dc86cae96": 4,
+    "t_801c5da7fe6981": 4,
+    "t_8b78cf593a3495": 4,
+    "t_97fe884687b230": 4,
+    "t_9fa2e3cfa58a71": 4,
+    "t_a14dcda4d31420": 4,
+    "t_a326d84fd2493b": 4,
+    "t_a6bfe1cf835fac": 4,
+    "t_a907047460f91b": 4,
+    "t_b212d553217652": 4,
+    "t_bd7af9865d9783": 4,
+    "t_bdb1aec436799a": 4,
+    "t_cb0d7f5a888419": 4,
+    "t_cd2abf459ced80": 4,
+    "t_d27525e084f6aa": 4,
+    "t_e4b0fd2c45de53": 4,
+    "t_f6d77c88cffcb0": 4,
+    "t_f7718a0848c5fc": 4,
+    "t_f8e96474c0639b": 4,
+    "t_fb34d183f7d3d0": 4
+  }
+}

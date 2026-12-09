@@ -1,7 +1,7 @@
 # 修复
 
 1. 在原场景记录预期结果与实际结果。
-2. 若根因未明，使用[诊断](../execution/super-flora-diagnose/SKILL.md)。
+2. 若根因未明，使用 `super-flora-diagnose`。
 3. 修正已确认的原因，补上对应的回归检查。
 4. 重跑原场景，再检查应保留的行为。
 

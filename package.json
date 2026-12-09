@@ -8,6 +8,7 @@
   },
   "scripts": {
     "skill": "bun scripts/skill-manager.ts",
+    "lint": "bun scripts/check-skill-references.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test scripts"
   },

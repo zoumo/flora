@@ -31,11 +31,12 @@
 bun install --frozen-lockfile
 ```
 
-检查 TypeScript 类型并运行测试：
+运行静态检查和测试：
 
 ```bash
+bun run lint
 bun run typecheck
-bun test
+bun run test
 ```
 
 清单只保存元数据。

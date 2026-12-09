@@ -12,8 +12,7 @@
 - 只改文档、命名或单个配置项。
 - 用户明确要求单 Agent。
 
-委员会按 [design-council](../../multiagents/design-council/SKILL.md)
-合成完整方案，并按验收场景验证。
+委员会按 `design-council` 合成完整方案，并按验收场景验证。
 无法创建独立 Agent 时，使用单 Agent 流程，并说明缺少独立提案或盲评。
 
 用户要求先看方案时，交回方案并停止。

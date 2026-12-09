@@ -8,7 +8,7 @@
 - 只改文档、注释或单个配置项。
 - 用户明确要求单 reviewer。
 
-评审小组按 [review-panel](../../multiagents/review-panel/SKILL.md) 执行。
+评审小组按 `review-panel` 执行。
 无法创建独立 reviewer 时，使用单 reviewer 流程，并说明缺少独立评审。
 
 1. 固定对象、版本和评审标准。

@@ -87,7 +87,7 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 For independent acceptance only, go directly to [verify](playbooks/verify.md).
 
-For independent acceptance followed by merge, use [ship](playbooks/ship.md).
+For a merge request, read [ship](playbooks/ship.md) before any merge. Apply its independent acceptance gate with the repository's merge workflow.
 
 Match the current deliverable to a playbook. Read only `playbooks/<name>.md`.
 

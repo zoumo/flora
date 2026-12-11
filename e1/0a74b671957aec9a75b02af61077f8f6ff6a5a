@@ -1,0 +1,18 @@
+skills/super-flora/SKILL.md
+  h_23989114018fcb 90
+skills/super-flora/playbooks/ship.md
+  h_23989114018fcb 3-11,13-15
+skills/super-flora/playbooks/verify.md
+  h_23989114018fcb 3,5-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e10a74b671957aec9a75b02af61077f8f6ff6a5a",
+  "prompts": {},
+  "humans": {
+    "h_23989114018fcb": {
+      "author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  }
+}

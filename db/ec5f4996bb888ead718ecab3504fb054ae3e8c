@@ -1,0 +1,27 @@
+skills/super-flora/playbooks/design.md
+  s_b5d13314a7f233::t_f32e91e89fc53c 8,10
+  s_b5d13314a7f233::t_a735cb948fef82 9
+skills/super-flora/playbooks/feature.md
+  s_b5d13314a7f233::t_3a96719dfc48bf 5-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dbec5f4996bb888ead718ecab3504fb054ae3e8c",
+  "prompts": {},
+  "sessions": {
+    "s_b5d13314a7f233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a268e7-9cf6-7d30-bfdd-937d752d7125",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3a96719dfc48bf": 15,
+    "t_a735cb948fef82": 15,
+    "t_f32e91e89fc53c": 15
+  }
+}

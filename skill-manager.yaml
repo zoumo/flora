@@ -12,7 +12,6 @@ presets:
     - skill-creator
   设计与表达:
     - archify
-    - asd-ste100
     - excalidraw-diagram
     - frontend-slides
     - hallmark
@@ -77,9 +76,6 @@ sources:
   - ref: coleam00/excalidraw-diagram-skill
     skills:
       - name: excalidraw-diagram
-  - ref: danyuchn/asd-ste100-skill
-    skills:
-      - name: asd-ste100
   - ref: https://github.com/DietrichGebert/ponytail.git
     branch: main
     skills:
@@ -113,9 +109,6 @@ sources:
         path: skills/okf-consume
       - name: okf-generate
         path: skills/okf-generate
-  - ref: https://github.com/mzopedia/simplified-technical-chinese
-    skills:
-      - name: simplified-technical-chinese
   - ref: https://github.com/xingkongliang/skills-manager
     branch: main
     skills:

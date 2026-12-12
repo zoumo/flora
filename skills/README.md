@@ -24,4 +24,4 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 - [repo-harness-review](repo-harness-review/SKILL.md)：从 6 个维度评估仓库的 harness，给出证据和一项最小改进。
 - [less-is-more](less-is-more/SKILL.md)：简化代码、接口和架构，减少不必要的概念与机制。
 
-仓库内部的写作规范存放在 `.agent/skills/`。
+仓库内部使用的 skill 存放在 `.agent/skills/`。

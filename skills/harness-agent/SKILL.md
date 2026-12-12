@@ -1,6 +1,7 @@
 ---
 name: harness-agent
 description: 通过渐进式询问初始化或补充仓库的 harness。用于收集项目目标、架构边界、协作规则、测试与技术选型。只要求最小入口，按已确认的需求选用模板，保留目标仓库的文档布局与已有内容。
+disable-model-invocation: true
 ---
 
 # Harness Agent

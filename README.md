@@ -7,8 +7,8 @@
 | 路径 | 用途 |
 | --- | --- |
 | [skills/](skills/) | 个人编写、供外部使用的 skill |
-| [.agent/skills/](.agent/skills/) | 仓库内部使用的规范 skill |
-| `.codex/skills/`、`.claude/skills/` | 指向内部规范 skill 的符号链接 |
+| [.agent/skills/](.agent/skills/) | 仓库内部使用的 skill |
+| `.codex/skills/`、`.claude/skills/` | 指向内部 skill 的符号链接 |
 | [principle/](principle/) | 开发准则、工程约定和协作原则 |
 | [agents/](agents/) | 预定义 Agent 角色、职责和工作方式 |
 | [scripts/](scripts/) | 安装与维护脚本 |
@@ -105,13 +105,5 @@ bun scripts/skill-manager.ts sync
 CLI 必须位于 PATH 中，或使用桌面应用发布的 CLI。
 如果找不到 CLI，脚本会返回错误并显示安装地址。
 已有中央库条目会保留；重复执行仍会部署。部署冲突由 Skills Manager 拒绝覆盖，需根据报告处理。
-
-## 输出语言
-
-[AGENTS.md](AGENTS.md) 指引 Agent 按输出语言选用规则。
-中文遵循[简明技术中文](.agent/skills/simplified-technical-chinese/SKILL.md)。
-英文遵循 [ASD-STE100](.agent/skills/asd-ste100/SKILL.md)。
-两个 skill 存放在 `.agent/skills/`。
-`.codex/skills/` 和 `.claude/skills/` 通过符号链接引用它们。
 
 参见[个人 skill 说明](skills/README.md)。

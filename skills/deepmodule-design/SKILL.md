@@ -1,6 +1,7 @@
 ---
 name: deepmodule-design
 description: Design deep modules with language-independent interfaces and TypeSpec contracts. Use for module design, interface simplification, and testability.
+disable-model-invocation: true
 ---
 
 # Deep Module Design

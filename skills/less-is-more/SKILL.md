@@ -1,6 +1,7 @@
 ---
 name: less-is-more
 description: Simplify code, interfaces, and architecture by reducing unnecessary concepts and mechanisms. Use when the user requests simpler designs, less overengineering, or less-is-more.
+disable-model-invocation: true
 ---
 
 This principle is based on the idea that removing superfluous elements enhances the clarity of the concept. It emphasizes functionality, clean aesthetics and simplicity.

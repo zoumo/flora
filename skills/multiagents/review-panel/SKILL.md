@@ -1,7 +1,6 @@
 ---
 name: review-panel
-description: 用户指定 review-panel 时，并行派发两个 reviewer，分别执行 code-review 和 ponytail-review，汇总同一改动的评审结果。
-disable-model-invocation: true
+description: 用户要求对同一改动开展独立的多角度代码评审时，并行派发两位 reviewer，分别执行 code-review 和 ponytail-review，并汇总结果。
 ---
 
 # 代码评审小组

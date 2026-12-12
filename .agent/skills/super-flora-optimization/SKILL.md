@@ -1,6 +1,7 @@
 ---
 name: super-flora-optimization
 description: 分析 Codex 本地 session JSONL 中实际执行 super-flora 的 run，按时间窗口或最新运行统计 run、ticket、阶段、effort、latency、等待和时间归因，定位用户纠正、返工和路由缺口，输出有证据的 super-flora 优化建议。用于运行复盘和 skill 改进；不执行 super-flora，不自动修改 skill，也不分析 Claude 或其他 agent 的 session。
+disable-model-invocation: true
 ---
 
 # super-flora 优化分析

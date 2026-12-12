@@ -1,7 +1,6 @@
 ---
 name: design-council
 description: 组织多个 Agent 独立设计和盲评，选定底稿，合成并验证一份完整方案。
-disable-model-invocation: true
 ---
 
 # 设计委员会

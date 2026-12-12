@@ -1,7 +1,6 @@
 ---
 name: best-of-n
 description: 同一任务有多个可独立生成的候选，且测试或评估能区分优劣时，用统一标准择优。
-disable-model-invocation: true
 ---
 
 # 多候选择优

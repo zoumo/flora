@@ -1,0 +1,51 @@
+skills/less-is-more/SKILL.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 4
+skills/less-is-more/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 1-2
+skills/multiagents/review-panel/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 2
+skills/harness-agent/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 1-2
+.agent/skills/super-flora-optimization/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 1-2
+README.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 10-11
+skills/README.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 27
+skills/deepmodule-design/SKILL.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 4
+skills/harness-agent/SKILL.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 4
+skills/multiagents/best-of-n/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 2
+.agent/skills/super-flora-optimization/SKILL.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 4
+skills/multiagents/design-council/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 2
+skills/multiagents/review-panel/SKILL.md
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 3
+skills/deepmodule-design/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 1-2
+skills/repo-harness-review/agents/openai.yaml
+  s_6fe5c26ed212b4::t_5fc0445de1d1cf 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f8af9cb63efd3e88cdf3458071d6213e39503e2b",
+  "prompts": {},
+  "sessions": {
+    "s_6fe5c26ed212b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26b27-bc2c-72c2-b89b-593b877a5f47",
+        "model": "group/mass-issuer"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_5fc0445de1d1cf": 7,
+    "t_d0f8c8a5bc6841": 7
+  }
+}

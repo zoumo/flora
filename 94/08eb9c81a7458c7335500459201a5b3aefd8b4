@@ -1,0 +1,39 @@
+.agent/skills/super-flora-optimization/references/report-template.md
+  s_b5d13314a7f233::t_d89e4088b8e1a7 232,241
+skills/super-flora/playbooks/feature.md
+  s_b5d13314a7f233::t_506937881af2a4 3
+skills/super-flora/playbooks/investigate.md
+  s_b5d13314a7f233::t_d89e4088b8e1a7 5
+.agent/skills/super-flora-optimization/references/optimization.md
+  s_b5d13314a7f233::t_d89e4088b8e1a7 14
+.agent/skills/super-flora-optimization/scripts/analyze_sessions.py
+  s_b5d13314a7f233::t_d89e4088b8e1a7 80,85,89,602
+skills/super-flora/SKILL.md
+  s_b5d13314a7f233::t_d89e4088b8e1a7 16
+skills/super-flora/playbooks/refactor.md
+  s_b5d13314a7f233::t_506937881af2a4 3
+skills/super-flora/playbooks/fix.md
+  s_b5d13314a7f233::t_d89e4088b8e1a7 4
+skills/super-flora/playbooks/design.md
+  s_b5d13314a7f233::t_506937881af2a4 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9408eb9c81a7458c7335500459201a5b3aefd8b4",
+  "prompts": {},
+  "sessions": {
+    "s_b5d13314a7f233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a268e7-9cf6-7d30-bfdd-937d752d7125",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_506937881af2a4": 13,
+    "t_d89e4088b8e1a7": 14
+  }
+}

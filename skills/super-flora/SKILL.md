@@ -6,15 +6,32 @@ disable-model-invocation: true
 
 # Super Flora
 
-## Intake
+## Select a playbook
 
-- **Full goal.** Select a playbook for the requested outcome. If the work needs tickets, follow the current Home Repo’s planning rules before dispatch.
-- **Existing ticket.** Use the ticket’s scope, dependencies, and acceptance criteria. Select a playbook for that deliverable and resume at the first unfinished step. Return the result and verification evidence to the issuer. Refer scope changes and new sibling tickets to the issuer.
-- **Repository workflow.** Read the repository instructions for ticketing and Git operations. Follow the workflow they name for the current step. If the repository specifies none, use the selected playbook.
+Identify the requested outcome, scope, and acceptance criteria. Follow local procedures where available. Apply the playbook requirements in all cases.
+
+| Current goal | Read |
+| --- | --- |
+| Explain what happened | [investigate](playbooks/investigate.md) |
+| Isolate the cause of a failure | [diagnose](playbooks/diagnose.md) |
+| Choose a solution | [design](playbooks/design.md) |
+| Fix a defect | [fix](playbooks/fix.md) |
+| Add behavior | [feature](playbooks/feature.md) |
+| Change structure and preserve behavior | [refactor](playbooks/refactor.md) |
+| Measure or improve performance | [performance](playbooks/performance.md) |
+| Assess a change | [review](playbooks/review.md) |
+| Test the result independently | [verify](playbooks/verify.md) |
+| Open, inspect, or follow a pull request (PR) | [pr](playbooks/pr.md) |
+| Merge or enable automatic merge | [ship](playbooks/ship.md) |
+| Inspect or change system state | [operate](playbooks/operate.md) |
+| Produce text | [write](playbooks/write.md) |
+
+Read only the matching playbook. Select again when the goal or phase changes, after a failure, or on handoff. Identify who can act and where to stop. A clarification alone keeps the current playbook.
+
+On retry or handoff, verify the goal, constraints, permissions, contributors, workspace, version, evidence, and blockers. Take over writes only after the previous writer stops. Resume at the first incomplete step.
 
 ## Non-negotiables
 
-- First message: state the goal and the smallest change that meets it. Then proceed.
 - When a test can settle a design question, run it before asking the user to choose.
 - Before writing code, identify the data shape.
 - Judge each review comment on its merits.
@@ -26,9 +43,9 @@ disable-model-invocation: true
 
 - **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
-- **Redesign from First Principles.** Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
-- **Attack the Premise.** Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
-- **Subtract Before You Add.** Sequencing an addition, refactor, or rewrite. Remove dead weight first, then build on the simpler base.
+- **Redesign from First Principles.** Treat a new requirement as part of the original design.
+- **Attack the Premise.** If two fixes share an assumption and fail the same test, test the assumption before another fix.
+- **Subtract Before You Add.** Delete dead code first, then build on the simpler base.
 - **Minimize Reader Load.** Reviewing or shaping code that's hard to trace. Count layers and hidden state, collapse one-caller wrappers, shrink mutable scope.
 - **Outcome-Oriented Execution.** Planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture, don't preserve throwaway compatibility states.
 - **Experience First.** Product, UX, or feature-scope tradeoffs. Choose user delight over implementation convenience.
@@ -46,49 +63,35 @@ disable-model-invocation: true
 
 **Verification**
 
-- **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+- **Prove It Works.** Verify the actual artifact before you report success.
 - **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
-- **Sequence Work into Verifiable Units**. Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+- **Sequence Work into Verifiable Units.** Split large changes into small steps. Verify each step before the next. Deliver dependent changes in that order.
 - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
-- **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
+- **Explain the Number.** Define what you intend to measure. Identify what limits the result and what the measurement actually includes.
 
 **Delegation**
 
-- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents, keep summaries in the main thread.
-- **Never Block on the Human.** Tempted to ask "should I do X?" on reversible work. Proceed, present the result, let the human course-correct.
+- **Guard the Context Window.** Summarize large outputs. Keep references to the sources.
 
 **Meta**
 
-- **Encode Lessons in Structure.** You catch yourself writing the same instruction a second time. Encode it as a lint, metadata flag, runtime check, or script instead of more text.
+- **Encode Lessons in Structure.** When you repeat an instruction, encode it in a rule, test, or script.
 
 ## Autonomy
 
 Take reversible actions within the requested scope. Use the host's permission rules for external actions.
-When asked to follow work to completion, continue until you verify the outcome or identify a blocker.
+When asked to follow work to completion, continue until you establish success or identify a blocker.
 
-**No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
+Base recommendations on evidence. Explain any disagreement that affects the outcome.
 
-## Multi-agent
+## Roles
 
-- **Superagent.** To dispatch a new ticket, prefer `create_ticket`. If the repository workflow already created the Superagent ticket, use its ID to track the work.
-- **Other hosts.** Use the `Agent` tool in Claude Code or a subagent in Codex.
+Work directly on a single assignment. If you coordinate others, only assign work, track dependencies, verify delivery status, and report results.
 
-The session that receives the request owns the playbook and the final result.
+Keep design, implementation, and independent review in separate contexts for the same deliverable, even across assignments. Start fresh by default. Resume only in the same role. Pass requirements, decisions, artifacts, and evidence without conversation history.
 
-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
-
-**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
+An independent reviewer or verifier can be a person or an agent who neither designed nor implemented the change. One can perform both roles. Report each result separately. If a reviewer edits the change, get another independent review. If a required role is missing, stop that step and report what remains.
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
-
-## Playbooks
-
-For independent acceptance only, go directly to [verify](playbooks/verify.md).
-
-For a merge request, read [ship](playbooks/ship.md) before any merge. Apply its independent acceptance gate with the repository's merge workflow.
-
-Match the current deliverable to a playbook. Read only `playbooks/<name>.md`.
-
-Available: `investigate`, `design`, `fix`, `feature`, `refactor`, `review`, `operate`, `verify`, `ship`, `write`.
+Lead with the outcome. Cite evidence, distinguish inferences from observations, and list unresolved issues.

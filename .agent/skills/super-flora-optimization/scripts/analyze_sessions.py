@@ -77,13 +77,16 @@ CATEGORY_LABELS = {
 
 PLAYBOOK_NAMES = (
     "investigate",
+    "diagnose",
     "design",
     "fix",
     "feature",
     "refactor",
+    "performance",
     "review",
     "operate",
     "verify",
+    "pr",
     "ship",
     "write",
 )
@@ -596,7 +599,7 @@ def playbooks_for_session(
     for message in record["user_messages"]:
         text = (message.get("text") or "").lower()
         for name in PLAYBOOK_NAMES:
-            if f"--{name}" in text or f"playbook {name}" in text:
+            if re.search(rf"(?:--|playbook ){name}(?![a-z0-9_-])", text):
                 found.add(name)
     return sorted(found)
 

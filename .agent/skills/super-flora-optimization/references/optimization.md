@@ -11,7 +11,7 @@
 | --- | --- |
 | 入口、playbook 选择、停止点 | `skills/super-flora/SKILL.md` |
 | 某类任务的处理步骤 | `skills/super-flora/playbooks/<name>.md` |
-| 根因诊断顺序 | `skills/super-flora/execution/super-flora-diagnose/SKILL.md` |
+| 根因诊断顺序 | `skills/super-flora/playbooks/diagnose.md` |
 | 隐式调用策略 | `skills/super-flora/agents/openai.yaml` |
 | 回复格式和证据要求 | `skills/super-flora/SKILL.md` 的 `Writing the reply` |
 

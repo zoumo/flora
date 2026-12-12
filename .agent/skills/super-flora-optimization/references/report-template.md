@@ -229,7 +229,7 @@ closeout = 最后一个非 running ticket end 到 run end
 每项建议写：
 
 - 证据数值和 session ID。
-- 目标文件。只能指向 `skills/super-flora/SKILL.md`、`skills/super-flora/playbooks/<name>.md` 或 `skills/super-flora/execution/super-flora-diagnose/SKILL.md`。
+- 目标文件。只能指向 `skills/super-flora/SKILL.md` 或 `skills/super-flora/playbooks/<name>.md`。
 - 建议修改的行为、步骤或约束。
 - 可复现的验证办法。
 
@@ -238,7 +238,7 @@ closeout = 最后一个非 running ticket end 到 run end
 - 修改 `SKILL.md` 的 playbook 选择规则。
 - 修改 `SKILL.md` 的 Multi-agent 边界和接管规则。
 - 修改某个 playbook 的步骤、停止点或验证要求。
-- 修改 `super-flora-diagnose` 的根因检查顺序。
+- 修改 `diagnose.md` 的根因检查顺序。
 - 把重复出现的用户约束写入对应 playbook。
 - 对高 effort ticket 调整实现和独立验证的拆分。
 

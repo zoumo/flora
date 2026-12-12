@@ -1,8 +1,3 @@
----
-name: super-flora-diagnose
-description: 用能区分候选原因的观察或实验定位故障。
----
-
 # 诊断
 
 1. 固定失败输入、版本和环境。

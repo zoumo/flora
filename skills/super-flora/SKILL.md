@@ -13,6 +13,7 @@ Identify the requested outcome, scope, and acceptance criteria. Follow local pro
 | Current goal | Read |
 | --- | --- |
 | Explain what happened | [investigate](playbooks/investigate.md) |
+| Isolate the cause of a failure | [diagnose](playbooks/diagnose.md) |
 | Choose a solution | [design](playbooks/design.md) |
 | Fix a defect | [fix](playbooks/fix.md) |
 | Add behavior | [feature](playbooks/feature.md) |

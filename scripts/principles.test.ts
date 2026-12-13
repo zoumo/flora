@@ -8,12 +8,28 @@ const principles = join(skills, "principles");
 const entries = [...new Bun.Glob("*/SKILL.md").scanSync({ cwd: principles })]
   .map(entry => entry.split("/")[0]!).sort();
 
-test("Super Flora references the local principle skills deployed by the manifest", () => {
-  const index = readFileSync(join(skills, "super-flora/SKILL.md"), "utf8");
-  const references = [...index.matchAll(/`(principle-[a-z0-9-]+)`/g)].map(match => match[1]!);
+test("Super Flora routes to principle skills from playbooks only", () => {
+  const directory = join(skills, "super-flora");
+  const entry = readFileSync(join(directory, "SKILL.md"), "utf8");
+  expect(entry).not.toMatch(/\bprinciple-[a-z0-9-]+/);
+  const playbooks = new Bun.Glob("playbooks/*.md").scanSync({ cwd: directory });
+  const references = [...playbooks].flatMap(path => {
+    const text = readFileSync(join(directory, path), "utf8");
+    return [...text.matchAll(/`(principle-[a-z0-9-]+)`/g)].map(match => match[1]!);
+  });
+  expect([...new Set(references)].sort()).toEqual(entries);
+});
+
+test("Design and council check shared premises before choosing a proposal", () => {
+  const design = readFileSync(join(skills, "super-flora/playbooks/design.md"), "utf8");
+  const council = readFileSync(join(skills, "multiagents/design-council/SKILL.md"), "utf8");
+  expect(design).toMatch(/`principle-attack-the-premise`[\s\S]*给出选择理由/);
+  expect(council).toMatch(/`principle-attack-the-premise`[\s\S]*隐去作者和模型名/);
+});
+
+test("The manifest deploys the local principle skills", () => {
   const declared = flattenSkills(readManifest()).filter(skill => skill.name.startsWith("principle-"));
   expect(entries.length).toBeGreaterThan(0);
-  expect([...new Set(references)].sort()).toEqual(entries);
   expect(declared.map(skill => skill.name).sort()).toEqual(entries);
   for (const skill of declared) {
     expect(skill.source).toEqual({ type: "local", ref: join(principles, skill.name) });

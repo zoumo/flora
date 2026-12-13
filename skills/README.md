@@ -15,7 +15,7 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 ## 自有 Skill
 
 - [super-flora](super-flora/SKILL.md)：独立任务入口，内置 playbook、诊断和独立验证。
-- [principle 系列](principles/)提供独立的工程判断方法。Super Flora 在原则索引中按名称引用，按当前决策查阅所需的一项。也可直接点名使用，例如 `principle-attack-the-premise`。
+- [principle 系列](principles/)提供独立的工程判断方法。可以直接点名使用，也可由 Playbook 在对应决策点调用。例如设计方案共享未经证实的前提时，调用 `principle-attack-the-premise`。
 - [best-of-n](multiagents/best-of-n/SKILL.md)：独立生成候选，用同一评估择优。
 - [design-council](multiagents/design-council/SKILL.md)：独立提案和盲评，选定底稿，合成并验证完整方案。
 - [review-panel](multiagents/review-panel/SKILL.md)：交给两个独立 reviewer 分别执行 `code-review` 和 `ponytail-review`，汇总有证据的发现。
@@ -29,6 +29,6 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 
 ## 维护 Principle Skill
 
-在 `skills/principles/<name>/` 维护正文和调用策略，将名称加入 `skill-manager.yaml` 的本地来源和 Super Flora 的原则索引。索引只保留简短的适用条件。用 `bun run skill sync --local --dry-run` 核对安装计划。
+在 `skills/principles/<name>/` 维护正文和调用策略，将名称加入 `skill-manager.yaml` 的本地来源。在相关 Playbook 的具体步骤写明调用条件和要解决的问题，入口只保留通用原则。用 `bun run skill sync --local --dry-run` 核对安装计划。
 
 与 Super Flora 一样，每个原则在 `SKILL.md` 声明 `disable-model-invocation: true`，并在 `agents/openai.yaml` 设置 `policy.allow_implicit_invocation: false`。支持相应配置的宿主默认关闭自动触发。安装时会部署这些 skill，执行任务时无需逐个加载。

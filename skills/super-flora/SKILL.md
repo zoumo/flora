@@ -39,36 +39,43 @@ On retry or handoff, verify the goal, constraints, permissions, contributors, wo
 
 ## Principles
 
-Use these cues in the current playbook. For a decision that needs more detail,
-consult only the named skill for that decision. Resolve it by name through the
-host's installed skills, including explicit-only skills. Reuse loaded guidance.
-If unavailable, follow the cue and flag any gap that affects the result.
+**Core**
 
-| Decision | Principle skill |
-| --- | --- |
-| Before adding a layer, try the smallest change or deletion | `principle-laziness-protocol` |
-| Before logic, identify core types, shared data and build order | `principle-foundational-thinking` |
-| Design as if the new requirement had always existed | `principle-redesign-from-first-principles` |
-| When proposals share an assumption or fixes keep failing, test that assumption | `principle-attack-the-premise` |
-| Remove obsolete paths before adding replacements | `principle-subtract-before-you-add` |
-| Reduce indirection and hidden state on a hard-to-follow path | `principle-minimize-reader-load` |
-| Drive a migration toward the agreed end state | `principle-outcome-oriented-execution` |
-| Resolve product tradeoffs through the user's experience | `principle-experience-first` |
-| For a novel decision, compare two or three prototypes | `principle-exhaust-the-design-space` |
-| Make nontrivial work reproducible with a tool | `principle-build-the-lever` |
-| Represent repeated state decisions in one domain model | `principle-model-the-domain` |
-| Validate at boundaries and trust internal values | `principle-boundary-discipline` |
-| Use types to rule out invalid combinations | `principle-type-system-discipline` |
-| Make retries converge after an interruption | `principle-make-operations-idempotent` |
-| Migrate internal callers and remove the old API together | `principle-migrate-callers-then-delete-legacy-apis` |
-| Isolate concurrent writes before adding synchronization | `principle-separate-before-serializing-shared-state` |
-| Verify the actual deliverable before claiming success | `principle-prove-it-works` |
-| Trace a failure to the first incorrect result | `principle-fix-root-causes` |
-| Verify dependent changes in delivery order | `principle-sequence-verifiable-units` |
-| Assert behavior observable by callers | `principle-test-behavior-not-implementation` |
-| Define what a measurement covers and what limits it | `principle-explain-the-number` |
-| Summarize large outputs and retain source references | `principle-guard-the-context-window` |
-| Turn recurring corrections into checks at the source | `principle-encode-lessons-in-structure` |
+- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
+- **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
+- **Redesign from First Principles.** Treat a new requirement as part of the original design.
+- **Attack the Premise.** If two fixes share an assumption and fail the same test, test the assumption before another fix.
+- **Subtract Before You Add.** Delete dead code first, then build on the simpler base.
+- **Minimize Reader Load.** Reviewing or shaping code that's hard to trace. Count layers and hidden state, collapse one-caller wrappers, shrink mutable scope.
+- **Outcome-Oriented Execution.** Planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture, don't preserve throwaway compatibility states.
+- **Experience First.** Product, UX, or feature-scope tradeoffs. Choose user delight over implementation convenience.
+- **Exhaust the Design Space.** A novel interaction or architectural decision with no precedent. Build 2-3 competing prototypes and compare before committing.
+- **Build the Lever.** Any non-trivial work. Build the tool that does or proves it (codemod, script, generator), not by hand. The tool is the artifact a reviewer reruns.
+
+**Architecture**
+
+- **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
+- **Boundary Discipline.** Wiring validation, error handling, or framework adapters. Guards at system boundaries, trust internal types, keep business logic pure.
+- **Type System Discipline.** Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
+- **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
+- **Migrate Callers Then Delete Legacy APIs.** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
+- **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
+
+**Verification**
+
+- **Prove It Works.** Verify the actual artifact before you report success.
+- **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
+- **Sequence Work into Verifiable Units.** Split large changes into small steps. Verify each step before the next. Deliver dependent changes in that order.
+- **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
+- **Explain the Number.** Define what you intend to measure. Identify what limits the result and what the measurement actually includes.
+
+**Delegation**
+
+- **Guard the Context Window.** Summarize large outputs. Keep references to the sources.
+
+**Meta**
+
+- **Encode Lessons in Structure.** When you repeat an instruction, encode it in a rule, test, or script.
 
 ## Autonomy
 

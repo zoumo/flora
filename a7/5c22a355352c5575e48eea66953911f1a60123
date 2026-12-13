@@ -1,0 +1,57 @@
+skills/super-flora/SKILL.md
+  s_0653165dad6183::t_ff374a1214c917 42,44-78
+skills/super-flora/playbooks/review.md
+  s_0653165dad6183::t_b3c220cd12f75f 9
+scripts/principles.test.ts
+  s_0653165dad6183::t_7921a42ee637ff 23-29
+  s_0653165dad6183::t_c831bd33d2c562 11-22,30
+skills/super-flora/playbooks/design.md
+  s_0653165dad6183::t_58950018e793b1 3,6-12
+  s_0653165dad6183::t_b3c220cd12f75f 5,13-14
+  s_0653165dad6183::t_7921a42ee637ff 15-16
+skills/super-flora/playbooks/performance.md
+  s_0653165dad6183::t_b3c220cd12f75f 4
+skills/super-flora/playbooks/operate.md
+  s_0653165dad6183::t_b3c220cd12f75f 4
+skills/super-flora/playbooks/refactor.md
+  s_0653165dad6183::t_b3c220cd12f75f 5,7-10
+skills/super-flora/playbooks/feature.md
+  s_0653165dad6183::t_b3c220cd12f75f 4,6
+skills/multiagents/design-council/SKILL.md
+  s_0653165dad6183::t_7921a42ee637ff 12-16
+skills/super-flora/playbooks/verify.md
+  s_0653165dad6183::t_b3c220cd12f75f 13,15
+skills/super-flora/playbooks/investigate.md
+  s_0653165dad6183::t_b3c220cd12f75f 4
+skills/README.md
+  s_0653165dad6183::t_b3c220cd12f75f 18,32
+skills/super-flora/playbooks/diagnose.md
+  s_0653165dad6183::t_b3c220cd12f75f 4,6
+skills/super-flora/playbooks/fix.md
+  s_0653165dad6183::t_b3c220cd12f75f 5
+skills/super-flora/playbooks/ship.md
+  s_0653165dad6183::t_b3c220cd12f75f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a75c22a355352c5575e48eea66953911f1a60123",
+  "prompts": {},
+  "sessions": {
+    "s_0653165dad6183": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26de7-54d9-7722-92f9-69571e99fb38",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_58950018e793b1": 6,
+    "t_7921a42ee637ff": 6,
+    "t_b3c220cd12f75f": 6,
+    "t_c831bd33d2c562": 6,
+    "t_ff374a1214c917": 6
+  }
+}

@@ -1,0 +1,124 @@
+skills/README.md
+  s_0653165dad6183::t_a982cade3225c7 18,29-34
+skills/principles/principle-minimize-reader-load/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-outcome-oriented-execution/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-experience-first/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-migrate-callers-then-delete-legacy-apis/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-encode-lessons-in-structure/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-minimize-reader-load/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-prove-it-works/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-explain-the-number/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-sequence-verifiable-units/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+scripts/principles.test.ts
+  s_0653165dad6183::t_a982cade3225c7 1-33
+skills/principles/principle-build-the-lever/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-exhaust-the-design-space/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-type-system-discipline/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-build-the-lever/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-laziness-protocol/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-attack-the-premise/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-subtract-before-you-add/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-separate-before-serializing-shared-state/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-attack-the-premise/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-15
+skills/principles/principle-model-the-domain/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-separate-before-serializing-shared-state/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-laziness-protocol/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-redesign-from-first-principles/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-redesign-from-first-principles/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-foundational-thinking/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-boundary-discipline/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-boundary-discipline/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-fix-root-causes/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-type-system-discipline/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-foundational-thinking/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-sequence-verifiable-units/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-test-behavior-not-implementation/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-guard-the-context-window/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-make-operations-idempotent/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-exhaust-the-design-space/agents/openai.yaml
+  s_0653165dad6183::t_150d41f5565c20 1-2
+skills/principles/principle-outcome-oriented-execution/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/super-flora/SKILL.md
+  s_0653165dad6183::t_a5e5c415310808 42-45,47-71
+skills/principles/principle-test-behavior-not-implementation/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-migrate-callers-then-delete-legacy-apis/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-guard-the-context-window/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-experience-first/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-subtract-before-you-add/SKILL.md
+  s_0653165dad6183::t_150d41f5565c20 1-13
+skills/principles/principle-prove-it-works/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skill-manager.yaml
+  s_0653165dad6183::t_a982cade3225c7 65-112
+  s_0653165dad6183::t_5ebeb072a72cc3 64
+skills/principles/principle-explain-the-number/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-model-the-domain/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-encode-lessons-in-structure/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+skills/principles/principle-make-operations-idempotent/agents/openai.yaml
+  s_0653165dad6183::t_ea8297855fb808 1-2
+skills/principles/principle-fix-root-causes/SKILL.md
+  s_0653165dad6183::t_ea8297855fb808 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4bd6709d5c1efbf4e9827937107abdcfcc1f7596",
+  "prompts": {},
+  "sessions": {
+    "s_0653165dad6183": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26de7-54d9-7722-92f9-69571e99fb38",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_150d41f5565c20": 4,
+    "t_a5e5c415310808": 4,
+    "t_a982cade3225c7": 4,
+    "t_ea8297855fb808": 4
+  }
+}

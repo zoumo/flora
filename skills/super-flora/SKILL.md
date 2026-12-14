@@ -28,6 +28,8 @@ Identify the requested outcome, scope, and acceptance criteria. Follow local pro
 
 Read only the matching playbook. Select again when the goal or phase changes, after a failure, or on handoff. Identify who can act and where to stop. A clarification alone keeps the current playbook.
 
+For published PRs, including drafts, follow the [PR playbook](playbooks/pr.md) for CI, independent review, incremental follow-up, and repair limits. Respect explicit limits from the user.
+
 On retry or handoff, verify the goal, constraints, permissions, contributors, workspace, version, evidence, and blockers. Take over writes only after the previous writer stops. Resume at the first incomplete step.
 
 ## Non-negotiables

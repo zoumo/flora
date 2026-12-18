@@ -1,24 +1,24 @@
-# 合并
+# Merge
 
-按依赖顺序逐个处理拉取请求（PR）。前置 PR 未合并时，暂停依赖它的 PR。若下游依赖上游的发布产物，调用 `principle-sequence-verifiable-units`，核对下游实际使用的版本已可获取并通过验证。
+Process pull requests (PRs) individually in dependency order. Pause each dependent PR until its prerequisites have merged. If a downstream change depends on a published upstream artifact, use `principle-sequence-verifiable-units` to confirm that the exact version consumed downstream is available and has passed verification.
 
-## 技术条件
+## Technical Prerequisites
 
-记录目标分支、基准提交、待合并提交和原始验收条件。以下检查可以并行。
+Record the base branch, base commit, head commit, and original acceptance criteria. The following checks may run in parallel.
 
-- 代码改动已完成[独立评审](review.md)，没有未解决的阻塞项。
-- 最终集成版本的[独立验收](verify.md)结论为 `PASS` 或 `PASS+NOTES`。
-- 项目要求的检查和审批全部通过。
+- Code changes have undergone [independent review](review.md) and have no unresolved blockers.
+- [Independent acceptance testing](verify.md) of the final integrated revision returned `PASS` or `PASS+NOTES`.
+- All required project checks have passed and all required approvals are in place.
 
-如果版本、需求或环境有变，核对评审和验收证据。提交变化时，用 `git patch-id` 比较补丁，另查基准变化对集成结果的影响。
-补做缺失或受影响的检查。影响范围不明时全部重做。复用证据时，记录当前版本和理由。
+If the revision, requirements, or environment change, reassess the review and acceptance evidence. When commits change, compare patches using `git patch-id` and separately assess how changes to the base affect the integrated result.
+Run any missing checks and repeat affected checks. Repeat all checks if the impact is unclear. When reusing evidence, record the current revision and the rationale for reuse.
 
-将阻塞项和失败场景交回实现者。仅评估就绪状态时，报告结果后停止。
+Send blockers and failing scenarios back to the implementer. For a readiness assessment alone, report the result and stop.
 
-## 执行
+## Execution
 
-1. 在合并或启用自动合并前，重新读取目标分支和两端提交。发生变化时，返回技术条件检查。
-2. 缺少用户合并授权或任一技术条件时，停止。否则按项目约定合并或启用自动合并。
-3. 读回合并状态和目标分支。排队期间跟踪版本和检查结果，直到合并完成或明确受阻。
+1. Immediately before merging or enabling auto-merge, retrieve the base branch and both commit SHAs again. If any have changed, reassess the technical prerequisites.
+2. Stop unless the user has authorized the merge and all technical prerequisites are met. Otherwise, merge or enable auto-merge according to project conventions.
+3. Retrieve the merge status and base branch. While the PR is queued, track revisions and check results until the merge completes or a specific blocker emerges.
 
-逐个报告 PR 的版本、评审、验收和合并结果。受阻时列出缺失条件。
+Report the revisions, review verdict, acceptance verdict, and merge outcome for each PR. If blocked, list the unmet requirements.

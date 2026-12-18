@@ -1,7 +1,7 @@
-# 功能
+# Feature Implementation
 
-1. 从用户要求和已有计划中明确目标、非目标和必须保持的既有行为。用输入和可观察结果写出验收条件。
-2. 找到用户实际使用的入口和受影响的调用者。引入新数据或共享状态时，调用 `principle-foundational-thinking`，沿一次真实输入明确数据形态、归属和生命周期。
-3. 按[功能设计](design.md)选择方案。实施前固定上述范围和验收条件，交接时一并传递。新增需求单独记录，经用户确认后才调整范围。
-4. 按选定方案实现目标行为，覆盖受影响的既有输入。多处重复判断同一状态时，调用 `principle-model-the-domain` 统一表达状态转换。类型允许无效组合时，调用 `principle-type-system-discipline` 收紧构造条件。
-5. 从实际入口逐项验证，交回结果和缺口。
+1. Derive the goal, non-goals, and existing behavior to preserve from the user's request and any existing plan. Express acceptance criteria in terms of inputs and observable outcomes.
+2. Identify the entry points users actually use and the affected callers. When introducing new data or shared state, use `principle-foundational-thinking` to trace a real input and establish the data's structure, ownership, and lifecycle.
+3. Select a solution using the [feature design process](design.md). Establish the scope and acceptance criteria before implementation and include both in every handoff. Record new requirements separately and change scope only after the user confirms.
+4. Implement the target behavior according to the selected design, covering affected existing inputs. If several code paths evaluate the same state, use `principle-model-the-domain` to define state transitions consistently. If the types permit invalid combinations, use `principle-type-system-discipline` to constrain how values can be constructed.
+5. Verify each criterion through the actual entry points. Report the results and any gaps in coverage.

@@ -1,5 +1,5 @@
-# 独立质疑
+# Independent Challenge
 
-1. 协调者选择未参与原设计和实现的执行者，在全新上下文中用 `independent-challenge` 检验一个待决问题。先给原始目标、约束、授权、版本和一手证据。将原方案、取舍和历次修复记录单列，供形成独立判断后查阅。缺少独立执行者时报告阻塞。
-2. 按证据重选活动。实现偏差转[修复](fix.md)，事实不足转[调查](investigate.md)，前提失效转[设计](design.md)，多余的特例转[简化](refactor.md)，验收依据失效转[重验](verify.md)。涉及改变承诺、范围或授权时交用户决定。
-3. 记录结论和依据。原决定仍成立时从暂停处继续。决定改变时，复核受影响的下游结果后恢复。沿用原授权、停止条件和已用修复轮次，保留原有评审与验收要求。
+1. The coordinator selects someone who took part in neither the original design nor the implementation. Have them use `independent-challenge` in a fresh context to examine one open question. Provide the original goal, constraints, authorizations, version, and primary evidence first. Supply the original proposal, trade-offs, and history of fixes separately for consultation after the challenger forms an independent judgment. Report a blocker if no independent challenger is available.
+2. Select the next playbook based on the evidence. [Fix](fix.md) deviations from the design, [investigate](investigate.md) gaps in the evidence, [revisit the design](design.md) if a premise fails, [refactor](refactor.md) to remove unnecessary special cases, or [repeat acceptance testing](verify.md) if the basis for acceptance is invalid. Refer changes to commitments, scope, or authorization to the user for a decision.
+3. Record the conclusion and its rationale. If the original decision stands, resume where work paused. If it changes, recheck affected downstream results before resuming. Carry forward the original authorization, stopping conditions, number of repair rounds already used, and all review and acceptance requirements.

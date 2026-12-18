@@ -1,23 +1,23 @@
-# 独立验收
+# Independent Acceptance Testing
 
-## 调用方
+## Requester
 
-1. 固定待验版本和原始验收条件。
-2. 向独立验收者提供版本、验收条件和可用的验证说明。
-3. 收取验收记录。缺少独立验收者时，记录 `BLOCKED` 并结束验收。
+1. Identify the exact revision under test and the original acceptance criteria.
+2. Give the independent verifier the revision, acceptance criteria, and available verification instructions.
+3. Collect the acceptance record. If no independent verifier is available, record `BLOCKED` and end acceptance testing.
 
-## 验收者
+## Verifier
 
-保持待验产物只读。实现者自测和持续集成（CI）结果不能代替独立验收。
+Treat the artifact under test as read-only. Independent acceptance testing is required even when the implementer has tested the change and continuous integration (CI) results are available.
 
-1. 按项目说明选择验证入口、环境和命令。缺少说明时，从实际使用方式推导检查步骤。多轮复验需要重复搭建同一场景时，调用 `principle-build-the-lever`，在待验产物之外保留可重复运行的探针。
-2. 从实际使用入口运行验收场景。如果验收拉取请求（PR），对比基准版本和待验版本。
-3. 逐项比对预期和实际结果。若现有证据只覆盖替身、中间产物或其他版本，调用 `principle-prove-it-works` 核实实际交付物，标明仍未覆盖的部分。
-4. 交回验收记录。项目指定存放位置时，保存并附上位置。
+1. Follow project instructions to select the entry point, environment, and commands. If instructions are unavailable, derive the checks from actual usage. When repeated verification requires recreating the same scenario, use `principle-build-the-lever` to keep a reusable probe outside the artifact under test.
+2. Run the acceptance scenarios through the actual entry point. For a pull request (PR), compare the base revision with the revision under test.
+3. Compare expected and actual results for each criterion. If existing evidence covers only test doubles, intermediate artifacts, or other versions, use `principle-prove-it-works` to verify the actual deliverable. Identify any remaining gaps in coverage.
+4. Return the acceptance record. If the project specifies a storage location, save the record there and include its location.
 
-验收记录包含验收者、待验版本和总评。为每项验收条件记录结果和证据位置。对比两个版本时，记录基准版本。证据包含可复查的命令和输出，或实际入口的操作记录。
+Include the verifier's identity, revision under test, and overall verdict in the acceptance record. Record the result and evidence location for each acceptance criterion. Include the base revision when comparing two revisions. Provide reproducible commands and their output or a record of interactions through the actual entry point.
 
-- `PASS`。全部验收项通过。
-- `PASS+NOTES`。全部验收项通过，且有不影响验收条件的备注。
-- `FAIL`。至少 1 项不满足验收条件。记录失败场景。
-- `BLOCKED`。未发现失败项，但缺少输入、环境或证据。记录未验证项。
+- `PASS` — All acceptance criteria are met.
+- `PASS+NOTES` — All acceptance criteria are met, with observations that do not affect acceptance.
+- `FAIL` — At least one acceptance criterion is unmet. Record the failing scenario.
+- `BLOCKED` — No failure was observed, but required inputs, an environment, or evidence are missing. Record the unverified items.

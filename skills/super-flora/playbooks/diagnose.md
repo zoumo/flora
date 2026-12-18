@@ -1,8 +1,8 @@
-# 诊断
+# Diagnosis
 
-1. 固定失败输入、版本和环境。
-2. 为每个候选原因写下可观察的预测。若不同修复反复违反同一行为约束，即使旧用例已通过，也调用 `principle-attack-the-premise` 检验共同假设。
-3. 选择能区分预测的最小检查，记录实际结果。
-4. 沿首个偏离预期的位置核对原因。若尚不清楚应修正上游还是处理合法的异常状态，调用 `principle-fix-root-causes` 核对双方契约。
+1. Pin down the failing input, version, and environment.
+2. State an observable prediction for each hypothesized cause. If different fixes repeatedly violate the same behavioral constraint, use `principle-attack-the-premise` to test their shared assumption, even if earlier test cases now pass.
+3. Run the smallest check that distinguishes the predictions and record the actual result.
+4. Verify the cause at the first point where behavior diverges from expectations. If it is unclear whether to correct the upstream producer or handle a valid exceptional state downstream, use `principle-fix-root-causes` to check the contract on both sides.
 
-交回复现条件、根因证据和剩余疑点。
+Report the reproduction conditions, evidence for the root cause, and remaining uncertainties.

@@ -1,10 +1,10 @@
-# 操作
+# System Operations
 
-1. 核对目标环境、对象和授权动作。
-2. 读取当前状态。目标已满足时直接交回证据。若上次操作结果未知，重试前调用 `principle-make-operations-idempotent`，确认重复执行是否安全。多个执行方可能覆盖同一资源时，调用 `principle-separate-before-serializing-shared-state`，先检查能否隔离写入。
-3. 执行必要动作，从目标系统读回结果。
-4. 若用户要求跟踪，持续核对至目标状态或明确阻塞。
+1. Confirm the target environment, target resource, and authorized actions.
+2. Inspect the current state. If the target state has already been reached, return the evidence immediately. If the outcome of a previous operation is unknown, use `principle-make-operations-idempotent` to determine whether retrying is safe before proceeding. If multiple actors could overwrite the same resource, use `principle-separate-before-serializing-shared-state` to check whether their writes can be isolated first.
+3. Perform the necessary actions and read back the result from the target system.
+4. If the user requests monitoring, keep checking until the system reaches the target state or a specific blocker emerges.
 
-跟踪中遇到失败时，在授权范围内处理。恢复后继续跟踪原目标。若无法恢复，报告阻塞原因和当前状态。
+Handle failures encountered during monitoring within the scope of your authorization. After recovery, resume monitoring for the original target state. If recovery is impossible, report the blocker and current state.
 
-一次状态查询在读回后结束。
+For a one-time status query, stop after retrieving the current state.

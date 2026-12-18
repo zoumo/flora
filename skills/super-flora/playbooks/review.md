@@ -1,25 +1,25 @@
-# 评审
+# Review
 
-代码评审默认使用 `review-panel`。两位独立评审者分别使用 `code-review` 和 `ponytail-review`。
+Use `review-panel` by default for code review. Assign two independent reviewers, one using `code-review` and the other using `ponytail-review`.
 
-只改文档、注释或单个配置项，或用户指定单人评审时，由一位独立评审者检查全部适用项。
-缺少所需评审者时，报告待评审项。自查不能代替独立评审。
+For changes confined to documentation, comments, or a single configuration setting, or when the user requests one reviewer, have one independent reviewer perform all applicable checks.
+If a required reviewer is unavailable, report the outstanding review items. Self-review cannot satisfy the independent review requirement.
 
-## 评审范围
+## Review Scope
 
-固定基准、待审版本、原始需求、非目标、必须保持的行为和验收条件。把本轮范围传给所有评审者，只读检查。
+Establish the base revision, revision under review, original requirements, non-goals, behavior to preserve, and acceptance criteria. Give all reviewers the scope for this round. Conduct the review in read-only mode.
 
-- 首次评审覆盖完整差异。
-- 复审以上次已审版本为起点，逐项核对未关闭的问题，检查新增差异及其直接影响。可读取完整上下文，不重新搜索无关问题。保留仍然适用的结论，记录复用依据。
-- 缺少可信的前次评审记录、核心设计或需求变化、公共契约改变，或无法界定影响范围时，重新全量评审。说明原因，沿用原任务的修复轮次。
+- Cover the full diff in the initial review.
+- Start each subsequent review from the last reviewed revision. Recheck every open finding and inspect the new diff and its direct effects. Consult the full context as needed, but keep the search for new issues within scope. Retain conclusions that still apply and document why they remain valid.
+- Repeat the full review if reliable records of the previous review are unavailable, the core design or requirements change, a public contract changes, or the impact cannot be bounded. Explain why and carry forward the number of repair rounds used on the original task.
 
-## 判断与报告
+## Assessment and Reporting
 
-1. 对照原始验收条件和项目要求检查本轮范围。
-2. 沿实际使用路径核查疑点。业务代码自行解释外部协议或错误时，调用 `principle-boundary-discipline` 核对职责。测试绕过实际路径或只断言内部调用时，调用 `principle-test-behavior-not-implementation` 检查它能否发现用户可见的回归。
-3. 为每项缺陷写明位置、触发条件、影响和证据。分别判断严重程度、是否属于本次交付、是否阻塞合并。归属不清时对照基线，证据不足时标为待核实。
-4. 由独立评审者核实分歧。记录评审者、版本、阻塞项和未覆盖范围。
+1. Check the current review scope against the original acceptance criteria and project requirements.
+2. Investigate potential issues along actual usage paths. When business logic interprets external protocols or errors directly, use `principle-boundary-discipline` to check where that responsibility belongs. When a test bypasses the actual path or asserts only internal calls, use `principle-test-behavior-not-implementation` to determine whether it can detect user-visible regressions.
+3. For each defect, document its location, trigger, impact, and supporting evidence. Assess severity, scope, and merge-blocking status independently. Compare against the baseline if attribution is unclear. Mark findings as unverified when evidence is insufficient.
+4. Have an independent reviewer investigate disputed findings. Record the reviewers, revisions, blockers, and gaps in coverage.
 
-违反原始要求、本次引入的回归或重大安全与数据风险应阻塞合并。既有缺陷、新需求、推测性防御和顺手优化默认单列延期。范围外问题若触犯发布门禁，仍报告阻塞，另行处理。严重程度不能代替修复授权。
+Violations of the original requirements, regressions introduced by the change, and significant security or data risks should block the merge. By default, list and defer pre-existing defects, new requirements, speculative safeguards, and incidental improvements. If an out-of-scope issue violates a release gate, report it as a blocker and handle it separately. Severity alone does not authorize a fix.
 
-只要求评审时，停在评审结论。
+For a review-only request, stop after reporting the verdict.

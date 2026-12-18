@@ -1,6 +1,6 @@
-# 调查
+# Investigation
 
-1. 把疑问写成能用证据回答的问题。
-2. 从原始记录或实际调用路径核对事实。处理长会话或大量日志时，调用 `principle-guard-the-context-window`，筛选关键片段并保留可回查的位置。
-3. 若多个原因都能解释现象，按[诊断](diagnose.md)区分原因。
-4. 交回结论、依据和仍待确认的原因。
+1. Frame the issue as a question that evidence can answer.
+2. Verify the facts against primary records or the actual call path. For long conversations or large logs, use `principle-guard-the-context-window` to extract key passages and retain references to their original locations.
+3. If several causes could explain the observations, use the [diagnostic process](diagnose.md) to distinguish them.
+4. Report the conclusion, supporting evidence, and any causes that still require confirmation.

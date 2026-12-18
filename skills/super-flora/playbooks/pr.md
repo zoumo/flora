@@ -1,25 +1,25 @@
-# 拉取请求（PR）
+# Pull Requests (PRs)
 
-核对目标仓库、目标分支和待提交版本。按请求范围执行。
+Confirm the target repository, base branch, and revision to submit. Follow the scope of the request.
 
-- 查询状态时，读回当前版本、检查、审批和未解决的意见。报告后停止。
-- 创建或更新时，核对差异和验证结果，复用匹配的 PR。提交后读回链接、目标分支、基准 SHA 和 head SHA。默认执行下列跟进步骤，草稿 PR 也一样。用户明确要求跳过某步或提前停止时，按指定范围执行。
-- 用户要求跟进到可合并时，另按[合并条件](ship.md)跟踪验收和审批。只有获得合并授权后，才执行合并。
+- For a status inquiry, retrieve the current revision, checks, approvals, and unresolved review comments. Report the status and stop.
+- When opening or updating a PR, check the diff and verification results. Reuse a matching PR if one exists. After submission, retrieve the PR URL, base branch, base SHA, and head SHA. Follow the steps below by default, including for draft PRs. Honor explicit instructions to skip a step or stop early.
+- If the user asks you to track a PR until it is ready to merge, also track acceptance testing and approvals against the [merge requirements](ship.md). Merge only with user authorization.
 
-## 跟进
+## Follow-up
 
-提交 PR 的会话负责逐个 PR 并行跟进两项工作。一项受阻时继续另一项。
+For each PR, the session that submitted it tracks CI and independent review in parallel. If one is blocked, continue the other.
 
-- **CI**。持续等待并查询当前 head 的检查，直到全部结束。排队、运行中或暂未出现的预期检查都需继续跟进。读取失败日志，核实取消、跳过或未触发的原因。确认项目未配置 CI 时记录为不适用。
-- **独立评审**。首次提交后按[评审流程](review.md)检查远端基准到 head 的完整差异。提交前评审、分任务评审和独立验收不能替代这一轮。后续默认增量复审。
+- **Continuous integration (CI).** Monitor checks for the current head until all have finished. Keep polling while checks are queued or running, or while expected checks have yet to appear. Inspect failure logs and determine why any checks were canceled, skipped, or never triggered. If you confirm that the project has no CI configured, record CI as not applicable.
+- **Independent review.** After the initial submission, follow the [review process](review.md) for the full diff between the remote base and head. This review is required even if the change underwent pre-submission review, individual subtasks were reviewed, or independent acceptance testing is complete. Use incremental review by default for subsequent revisions.
 
-结束前读回两端 SHA。版本变化时，核对当前 CI 和评审覆盖，按[合并条件](ship.md)检查基准变化对集成结果的影响。仅 SHA 变化不触发全量评审。项目要求的检查和审批仍须满足。
+Before concluding, retrieve both SHAs again. If either has changed, check CI and review coverage for the current revision. Assess how base changes affect the integrated result under the [merge requirements](ship.md). A SHA change alone does not require a full review. All project checks and approvals required for the change still apply.
 
-## 自动修复边界
+## Limits on Automated Repairs
 
-1. 将 CI、评审和验收发现按根因合并，按[评审流程](review.md)判断归属和阻塞性。只为已确认、属于本次交付且获授权的阻塞项安排自动修复。其余发现单列，不自动建修复票或派发实现。
-2. 首轮全量评审后，同一交付默认最多自动修复两轮。每轮集中[修复](fix.md)已知阻塞项，验证后更新 PR 并复审。第二轮只处理剩余阻塞项和修复引入的回归。记录已用轮次、已审版本和未关闭项，跨仓、换线程、重新推送或重做全量评审均不重置计数。
-3. 若拟新增的修复票累计超过原计划票数，先复核范围。若修复需要引入计划外的公共抽象、协议或状态机，先复核设计。优先在原范围内简化实现，不能自行放宽验收条件。
-4. 两轮后仍有阻塞项，或需要改变交付范围时，停止自动修改，报告剩余风险和证据。提出简化方案、重新设计或申请扩大范围的选项，等待用户决定。不得因轮次用尽而放行。
+1. Consolidate CI, review, and acceptance findings by root cause. Use the [review process](review.md) to determine which findings fall within the deliverable's scope and which block the merge. Schedule automated repairs only for confirmed, in-scope blockers that you are authorized to fix. List other findings separately without automatically creating repair tickets or assigning implementation work.
+2. After the initial full review, allow at most two automated repair rounds per deliverable by default. In each round, [fix](fix.md) known blockers together, verify the changes, update the PR, and request another review. Limit the second round to remaining blockers and regressions introduced by the fixes. Record the rounds used, revisions reviewed, and open findings. Carry the count across repositories, thread changes, repeat pushes, and repeated full reviews.
+3. Reassess scope before adding repair tickets if the cumulative number of repair tickets would exceed the original planned ticket count. Reassess the design before introducing an unplanned public abstraction, protocol, or state machine. Prefer simplifying the implementation within the original scope. Never relax acceptance criteria unilaterally.
+4. If blockers remain after two rounds or the scope of delivery must change, stop automated edits and report the remaining risks and evidence. Present options for simplification, redesign, or approval of a scope expansion. Wait for the user's decision. Exhausting the repair budget never clears a blocker.
 
-两项均有结论或各自明确受阻后，逐个报告 PR 链接、版本、CI 结果、独立评审结论和未解决项。创建或跟进 PR 不授予合并权限。
+Once CI and independent review have each reached a conclusion or identified a specific blocker, report each PR's URL, revision, CI results, independent review verdict, and open findings. Opening or tracking a PR confers no merge authorization.

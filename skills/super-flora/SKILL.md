@@ -17,29 +17,29 @@ Identify the requested outcome, scope, and acceptance criteria. Follow local pro
 | Choose a solution | [design](playbooks/design.md) |
 | Fix a defect | [fix](playbooks/fix.md) |
 | Add behavior | [feature](playbooks/feature.md) |
-| Change structure and preserve behavior | [refactor](playbooks/refactor.md) |
+| Refactor while preserving behavior | [refactor](playbooks/refactor.md) |
 | Measure or improve performance | [performance](playbooks/performance.md) |
 | Assess a change | [review](playbooks/review.md) |
 | Independently test whether a decision still holds | [challenge](playbooks/challenge.md) |
-| Test the result independently | [verify](playbooks/verify.md) |
-| Open, inspect, or follow a pull request (PR) | [pr](playbooks/pr.md) |
-| Merge or enable automatic merge | [ship](playbooks/ship.md) |
+| Conduct independent acceptance testing | [verify](playbooks/verify.md) |
+| Open, inspect, or track a pull request (PR) | [pr](playbooks/pr.md) |
+| Merge or enable auto-merge | [ship](playbooks/ship.md) |
 | Inspect or change system state | [operate](playbooks/operate.md) |
 | Produce text | [write](playbooks/write.md) |
 
 Read only the matching playbook. Select again when the goal or phase changes, after a failure, on handoff, or when new evidence could change a decision. Identify who can act and where to stop. A clarification alone keeps the current playbook.
 
-For published PRs, including drafts, follow the [PR playbook](playbooks/pr.md) for CI, independent review, incremental follow-up, and repair limits. Respect explicit limits from the user.
+For published PRs, including drafts, follow the [PR playbook](playbooks/pr.md) for continuous integration (CI), independent review, incremental review, and limits on automated repairs. Respect explicit limits from the user.
 
 On retry or handoff, verify the goal, constraints, permissions, contributors, workspace, version, evidence, and blockers. Take over writes only after the previous writer stops. Resume at the first incomplete step.
 
 ## Revisit decisions
 
-Before a consequential decision and during full acceptance, briefly compare the expected outcome and key assumptions with the original goal and current evidence.
+Before making a consequential decision and during full acceptance testing, briefly compare the expected outcome and key assumptions with the original goal and current evidence.
 
-Any contributor should flag a counterexample to a core assumption, repeated violations of the same promise even when earlier tests pass, fixes that interfere with each other, or accumulating exceptions. Identify the decision at risk and share the evidence with the coordinator. Pause dependent work and continue independent work.
+All contributors should flag counterexamples to core assumptions, repeated violations of the same behavioral guarantee even when earlier tests pass, fixes that interfere with each other, or a growing number of special cases. Identify the decision at risk and share the evidence with the coordinator. Pause dependent work and continue independent work.
 
-Route a clear local defect straight to [fix](playbooks/fix.md) under existing roles and permissions. If a disputed assumption could invalidate the approach or acceptance result, the coordinator calls for an [independent challenge](playbooks/challenge.md) before further repair or redesign. Reopen settled questions only on material new evidence.
+Route a clear local defect directly to [defect resolution](playbooks/fix.md) under existing roles and permissions. If a disputed assumption could invalidate the approach or acceptance verdict, the coordinator requests an [independent challenge](playbooks/challenge.md) before further repair or redesign. Reopen settled questions only when material new evidence emerges.
 
 ## Non-negotiables
 

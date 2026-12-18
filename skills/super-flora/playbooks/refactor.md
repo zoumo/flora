@@ -1,11 +1,11 @@
-# 重构
+# Refactoring
 
-仅在用户明确要求时，使用 `best-of-n` 比较候选版本。
+Use `best-of-n` to compare candidate implementations only when the user explicitly requests it.
 
-1. 写明要改变的结构和必须保留的行为。分阶段迁移时，调用 `principle-outcome-oriented-execution`，明确最终入口和过渡路径的退出条件。
-2. 记录代表性输入、输出和副作用。
-3. 调整结构，用相同输入检查最终版本。按当前改动选择适用的原则。
-   - 旧路径疑似废弃时，调用 `principle-subtract-before-you-add` 核实依赖，先清理已失效的部分。
-   - 替换仍在使用的内部接口时，调用 `principle-migrate-callers-then-delete-legacy-apis`，先迁移调用方再删除旧接口。
-   - 调用链难以追踪时，调用 `principle-minimize-reader-load`，比较调整前后的间接层次和隐含状态。
-4. 交回结构变化和行为对照结果。
+1. Specify the structural change and the behavior to preserve. For a phased migration, use `principle-outcome-oriented-execution` to identify the final entry point and the criteria for retiring transitional paths.
+2. Record representative inputs, outputs, and side effects.
+3. Refactor the implementation and check the final revision using the same inputs. Apply the principles relevant to the change.
+   - If a legacy path appears obsolete, use `principle-subtract-before-you-add` to verify dependencies and remove obsolete parts first.
+   - When replacing an internal API that still has callers, use `principle-migrate-callers-then-delete-legacy-apis` to migrate callers before removing the old API.
+   - If the call chain is difficult to trace, use `principle-minimize-reader-load` to compare levels of indirection and implicit state before and after the change.
+4. Report the structural changes and the results of the behavioral comparison.

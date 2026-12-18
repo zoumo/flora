@@ -1,9 +1,9 @@
-# 修复
+# Defect Resolution
 
-1. 在原场景记录预期结果与实际结果。
-2. 若根因未明，先[诊断](diagnose.md)，再继续修复。
-3. 优先删除多余逻辑或复用已有机制。若需要反复增加特例，先检查能否从设计上消除这类错误。缩小已承诺的行为范围须经用户确认。
-4. 在授权范围内做能消除根因的最小修改，补上对应的回归检查。若同类错误需要反复提醒，调用 `principle-encode-lessons-in-structure`，在最早能发现错误的位置增加检查。
-5. 重跑原场景，再检查应保留的行为。
+1. Record the expected and actual outcomes in the original scenario.
+2. If the root cause is unclear, [diagnose the failure](diagnose.md) before proceeding.
+3. Prefer removing redundant logic or reusing an existing mechanism. If a fix requires repeated special cases, first check whether a design change could eliminate the entire class of defects. Obtain user confirmation before narrowing any behavioral guarantee.
+4. Make the smallest authorized change that eliminates the root cause and add a regression check. If the same class of error requires repeated reminders, use `principle-encode-lessons-in-structure` to add a check at the earliest point where the error is detectable.
+5. Rerun the original scenario, then verify the behavior that must be preserved.
 
-交回同一场景修复前后的证据。复现受阻时说明缺少的输入。同一根因修复两次仍未解决，停止叠加补丁，回到[设计](design.md)检查原假设。PR 修复同时遵守[跟进限制](pr.md)。
+Provide before-and-after evidence from the same scenario. If reproduction is blocked, identify the missing inputs. If two attempts to fix the same root cause fail, stop applying patches and [revisit the design](design.md) to test the original assumptions. PR fixes are also subject to the [PR follow-up limits](pr.md).

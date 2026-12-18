@@ -23,7 +23,7 @@ test("Super Flora routes to principle skills from playbooks only", () => {
 test("Design and council check shared premises before choosing a proposal", () => {
   const design = readFileSync(join(skills, "super-flora/playbooks/design.md"), "utf8");
   const council = readFileSync(join(skills, "multiagents/design-council/SKILL.md"), "utf8");
-  expect(design).toMatch(/`principle-attack-the-premise`[\s\S]*给出选择理由/);
+  expect(design).toMatch(/`principle-attack-the-premise`[\s\S]*Explain the rationale for the selected solution/);
   expect(council).toMatch(/`principle-attack-the-premise`[\s\S]*隐去作者和模型名/);
 });
 

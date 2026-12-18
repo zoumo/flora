@@ -1,7 +1,7 @@
-# 写作
+# Writing
 
-1. 确定读者、用途、格式和交付位置。
-2. 核对来源，保留原有事实、约束和不确定项。
-3. 按读者要做的事组织内容，核对最终呈现。
+1. Identify the audience, purpose, format, and delivery destination.
+2. Check the sources and preserve the original facts, constraints, and degree of uncertainty.
+3. Organize the content around the reader's task and check the final rendering.
 
-请求聊天草案时，直接在聊天中交付。
+When the user requests a draft in chat, provide it directly in the conversation.

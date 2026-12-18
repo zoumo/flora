@@ -1,9 +1,9 @@
-# 性能
+# Performance Analysis and Optimization
 
-1. 确定指标、目标值、负载、资源限制和必须保留的行为。
-2. 固定基准版本和环境。核对测量范围、完成的工作量和结果正确性。指标口径不清或两组数据难以比较时，调用 `principle-explain-the-number` 核对分母、计时边界和限制因素。排除测量工具自身的瓶颈。
-3. 重复测量，记录基线和波动。用剖析数据或对照实验定位瓶颈。只要求分析时，交回证据和疑点。
-4. 每轮检验一个主要假设。在相同条件下复测性能和行为。保留有效改动，撤回本轮无效改动。
-5. 达到目标、用尽约定预算或无法继续时，停止迭代。由独立验收者按原条件[复测最终版本](verify.md)。
+1. Define the metric, target value, workload, resource limits, and behavior to preserve.
+2. Fix the baseline revision and environment. Verify the scope of measurement, the amount of work completed, and the correctness of the results. If the metric is ambiguous or two data sets are difficult to compare, use `principle-explain-the-number` to check the denominator, timing boundaries, and limiting factors. Rule out bottlenecks in the measurement tools themselves.
+3. Repeat measurements to establish the baseline and quantify variability. Locate the bottleneck using profiling data or controlled experiments. For analysis-only requests, report the evidence and remaining uncertainties and stop.
+4. Test one primary hypothesis per iteration. Remeasure performance and verify behavior under identical conditions. Keep effective changes and revert ineffective changes from the current iteration.
+5. Stop iterating when you meet the target, exhaust the agreed budget, or cannot proceed. Have an independent verifier [retest the final revision](verify.md) under the original conditions.
 
-报告基线、最终结果、波动和距目标的差距。收益落在波动范围内时，标明无法确认。
+Report the baseline, final result, variability, and gap to the target. If the observed gain falls within the range of measurement variability, report it as inconclusive.

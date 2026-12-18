@@ -1,0 +1,49 @@
+skills/super-flora/playbooks/diagnose.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 4
+skills/super-flora/playbooks/design.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 11
+skill-manager.yaml
+  s_dc86f2970c6faa::t_33a2cbe88bc153 57,71,101-104,136-137,140-141,146-149,152-155,166-167
+  s_dc86f2970c6faa::t_d83f3b7530cef8 53-56,58-70,72-78
+  s_dc86f2970c6faa::t_32ec3185bd65da 138-139,142-145,150-151,156-165,168-181
+scripts/principles.test.ts
+  s_dc86f2970c6faa::t_32ec3185bd65da 8,10-12,23,33-36,40-43,48-49
+  s_dc86f2970c6faa::t_bfadd3176cee45 29-30,37-38
+skills/README.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 19,35
+  s_dc86f2970c6faa::t_32ec3185bd65da 33
+skills/principles/principle-challenge-shared-assumptions/SKILL.md
+  s_dc86f2970c6faa::t_33a2cbe88bc153 2-3,7,9-11,13,15
+skills/principles/principle-preserve-task-continuity/SKILL.md
+  s_dc86f2970c6faa::t_33a2cbe88bc153 2-3,7,9-11,13
+skills/super-flora/SKILL.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 59,87
+skills/super-flora/playbooks/investigate.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 4
+skills/multiagents/design-council/SKILL.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 12
+skills/super-flora/playbooks/feature.md
+  s_dc86f2970c6faa::t_bfadd3176cee45 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "2acbc8ccfc2c7f3d9673a3d3fde27c73b82ae2ee",
+  "prompts": {},
+  "sessions": {
+    "s_dc86f2970c6faa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2874a-60c2-7451-9841-a536a3cb1563",
+        "model": "group/super-flora"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_32ec3185bd65da": 8,
+    "t_33a2cbe88bc153": 10,
+    "t_bfadd3176cee45": 10,
+    "t_d83f3b7530cef8": 6
+  }
+}

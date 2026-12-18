@@ -15,6 +15,7 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 ## 自有 Skill
 
 - [super-flora](super-flora/SKILL.md)：独立任务入口，内置 playbook、诊断和独立验证。
+- [independent-challenge](independent-challenge/SKILL.md)：从原始目标和证据独立检验关键假设，判断现有决策是否仍然成立。
 - [principle 系列](principles/)提供独立的工程判断方法。可以直接点名使用，也可由 Playbook 在对应决策点调用。例如设计方案共享未经证实的前提时，调用 `principle-attack-the-premise`。
 - [best-of-n](multiagents/best-of-n/SKILL.md)：独立生成候选，用同一评估择优。
 - [design-council](multiagents/design-council/SKILL.md)：独立提案和盲评，选定底稿，合成并验证完整方案。

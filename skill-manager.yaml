@@ -55,6 +55,8 @@ sources:
         path: deepmodule-design
       - name: harness-agent
         path: harness-agent
+      - name: independent-challenge
+        path: independent-challenge
       - name: less-is-more
         path: less-is-more
       - name: repo-harness-review

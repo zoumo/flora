@@ -56,6 +56,7 @@ Route a clear local defect directly to [defect resolution](playbooks/fix.md) und
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
 - **Redesign from First Principles.** Treat a new requirement as part of the original design.
 - **Attack the Premise.** If two fixes share an assumption and fail the same test, test the assumption before another fix.
+- **Challenge Shared Assumptions.** When proposals share an unverified assumption or different failures violate the same guarantee, compare against an alternative that removes the assumption.
 - **Subtract Before You Add.** Delete dead code first, then build on the simpler base.
 - **Minimize Reader Load.** Reviewing or shaping code that's hard to trace. Count layers and hidden state, collapse one-caller wrappers, shrink mutable scope.
 - **Outcome-Oriented Execution.** Planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture, don't preserve throwaway compatibility states.
@@ -83,6 +84,7 @@ Route a clear local defect directly to [defect resolution](playbooks/fix.md) und
 **Delegation**
 
 - **Guard the Context Window.** Summarize large outputs. Keep references to the sources.
+- **Preserve Task Continuity.** Carry decisions and versioned evidence across handoffs and context compaction. Recheck facts that may have changed before resuming.
 
 **Meta**
 

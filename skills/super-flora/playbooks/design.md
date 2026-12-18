@@ -8,7 +8,7 @@ Load each principle skill by name and apply it only when the corresponding decis
    - When multiple components independently interpret the same state, use `principle-model-the-domain` to identify the source of truth and the owner of each state transition.
    - For an interaction or architectural trade-off without precedent, use `principle-exhaust-the-design-space` and compare the key differences through prototypes within the authorized scope.
 3. Compare candidates using the same real-world scenario. Check any fact that could change the decision against evidence or through an experiment.
-   - If all candidates depend on the same unverified premise, use `principle-attack-the-premise` before selecting a solution. Construct an alternative that removes that premise. For example, if every proposal adds an identifier, first test whether changing the scope of uniqueness of an existing identifier would meet the requirement.
+   - If all candidates depend on the same unverified premise, use `principle-challenge-shared-assumptions` to compare them with an alternative that removes the premise before selecting a solution.
    - For user experience decisions, use `principle-experience-first` to compare user effort and recovery from failure on the same task.
 4. Explain the rationale for the selected solution, its costs, and how to verify it. Identify any unverified assumptions.
 

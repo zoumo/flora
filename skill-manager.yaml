@@ -50,6 +50,32 @@ presets:
     - triage
     - wayfinder
     - writing-for-agents
+  原则:
+    - principle-attack-the-premise
+    - principle-boundary-discipline
+    - principle-build-the-lever
+    - principle-challenge-shared-assumptions
+    - principle-encode-lessons-in-structure
+    - principle-exhaust-the-design-space
+    - principle-experience-first
+    - principle-explain-the-number
+    - principle-fix-root-causes
+    - principle-foundational-thinking
+    - principle-guard-the-context-window
+    - principle-laziness-protocol
+    - principle-make-operations-idempotent
+    - principle-migrate-callers-then-delete-legacy-apis
+    - principle-minimize-reader-load
+    - principle-model-the-domain
+    - principle-outcome-oriented-execution
+    - principle-preserve-task-continuity
+    - principle-prove-it-works
+    - principle-redesign-from-first-principles
+    - principle-separate-before-serializing-shared-state
+    - principle-sequence-verifiable-units
+    - principle-subtract-before-you-add
+    - principle-test-behavior-not-implementation
+    - principle-type-system-discipline
 sources:
   - type: local
     ref: skills
@@ -72,52 +98,10 @@ sources:
   - type: local
     ref: skills/principles
     skills:
-      - name: principle-attack-the-premise
-        path: principle-attack-the-premise
-      - name: principle-boundary-discipline
-        path: principle-boundary-discipline
-      - name: principle-build-the-lever
-        path: principle-build-the-lever
-      - name: principle-encode-lessons-in-structure
-        path: principle-encode-lessons-in-structure
-      - name: principle-exhaust-the-design-space
-        path: principle-exhaust-the-design-space
-      - name: principle-experience-first
-        path: principle-experience-first
-      - name: principle-explain-the-number
-        path: principle-explain-the-number
-      - name: principle-fix-root-causes
-        path: principle-fix-root-causes
-      - name: principle-foundational-thinking
-        path: principle-foundational-thinking
-      - name: principle-guard-the-context-window
-        path: principle-guard-the-context-window
-      - name: principle-laziness-protocol
-        path: principle-laziness-protocol
-      - name: principle-make-operations-idempotent
-        path: principle-make-operations-idempotent
-      - name: principle-migrate-callers-then-delete-legacy-apis
-        path: principle-migrate-callers-then-delete-legacy-apis
-      - name: principle-minimize-reader-load
-        path: principle-minimize-reader-load
-      - name: principle-model-the-domain
-        path: principle-model-the-domain
-      - name: principle-outcome-oriented-execution
-        path: principle-outcome-oriented-execution
-      - name: principle-prove-it-works
-        path: principle-prove-it-works
-      - name: principle-redesign-from-first-principles
-        path: principle-redesign-from-first-principles
-      - name: principle-separate-before-serializing-shared-state
-        path: principle-separate-before-serializing-shared-state
-      - name: principle-sequence-verifiable-units
-        path: principle-sequence-verifiable-units
-      - name: principle-subtract-before-you-add
-        path: principle-subtract-before-you-add
-      - name: principle-test-behavior-not-implementation
-        path: principle-test-behavior-not-implementation
-      - name: principle-type-system-discipline
-        path: principle-type-system-discipline
+      - name: principle-challenge-shared-assumptions
+        path: principle-challenge-shared-assumptions
+      - name: principle-preserve-task-continuity
+        path: principle-preserve-task-continuity
   - type: local
     ref: skills/multiagents
     skills:
@@ -149,6 +133,52 @@ sources:
         path: pstack/skills/in-your-own-words
       - name: maintain-formal-verification-skill
         path: pstack/skills/maintain-formal-verification-skill
+      - name: principle-attack-the-premise
+        path: pstack/skills/principle-attack-the-premise
+      - name: principle-boundary-discipline
+        path: pstack/skills/principle-boundary-discipline
+      - name: principle-build-the-lever
+        path: pstack/skills/principle-build-the-lever
+      - name: principle-encode-lessons-in-structure
+        path: pstack/skills/principle-encode-lessons-in-structure
+      - name: principle-exhaust-the-design-space
+        path: pstack/skills/principle-exhaust-the-design-space
+      - name: principle-experience-first
+        path: pstack/skills/principle-experience-first
+      - name: principle-explain-the-number
+        path: pstack/skills/principle-explain-the-number
+      - name: principle-fix-root-causes
+        path: pstack/skills/principle-fix-root-causes
+      - name: principle-foundational-thinking
+        path: pstack/skills/principle-foundational-thinking
+      - name: principle-guard-the-context-window
+        path: pstack/skills/principle-guard-the-context-window
+      - name: principle-laziness-protocol
+        path: pstack/skills/principle-laziness-protocol
+      - name: principle-make-operations-idempotent
+        path: pstack/skills/principle-make-operations-idempotent
+      - name: principle-migrate-callers-then-delete-legacy-apis
+        path: pstack/skills/principle-migrate-callers-then-delete-legacy-apis
+      - name: principle-minimize-reader-load
+        path: pstack/skills/principle-minimize-reader-load
+      - name: principle-model-the-domain
+        path: pstack/skills/principle-model-the-domain
+      - name: principle-outcome-oriented-execution
+        path: pstack/skills/principle-outcome-oriented-execution
+      - name: principle-prove-it-works
+        path: pstack/skills/principle-prove-it-works
+      - name: principle-redesign-from-first-principles
+        path: pstack/skills/principle-redesign-from-first-principles
+      - name: principle-separate-before-serializing-shared-state
+        path: pstack/skills/principle-separate-before-serializing-shared-state
+      - name: principle-sequence-verifiable-units
+        path: pstack/skills/principle-sequence-verifiable-units
+      - name: principle-subtract-before-you-add
+        path: pstack/skills/principle-subtract-before-you-add
+      - name: principle-test-behavior-not-implementation
+        path: pstack/skills/principle-test-behavior-not-implementation
+      - name: principle-type-system-discipline
+        path: pstack/skills/principle-type-system-discipline
       - name: reframe
         path: pstack/skills/reframe
       - name: sharpen

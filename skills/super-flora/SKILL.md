@@ -29,6 +29,8 @@ Identify the requested outcome, scope, and acceptance criteria. Follow local pro
 
 Read only the matching playbook. Select again when the goal or phase changes, after a failure, on handoff, or when new evidence could change a decision. Identify who can act and where to stop. A clarification alone keeps the current playbook.
 
+After verifying a completed fix, feature, or refactor, continue to [PR submission](playbooks/pr.md#submission) by default. The session responsible for the whole deliverable submits it once. Contributors return their changes and evidence to that session. Honor user instructions to stop earlier or keep work local.
+
 For published PRs, including drafts, follow the [PR playbook](playbooks/pr.md) for continuous integration (CI), independent review, incremental review, and limits on automated repairs. Respect explicit limits from the user.
 
 On retry or handoff, verify the goal, constraints, permissions, contributors, workspace, version, evidence, and blockers. Take over writes only after the previous writer stops. Resume at the first incomplete step.

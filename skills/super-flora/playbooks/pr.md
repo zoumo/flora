@@ -3,8 +3,17 @@
 Confirm the target repository, base branch, and revision to submit. Follow the scope of the request.
 
 - For a status inquiry, retrieve the current revision, checks, approvals, and unresolved review comments. Report the status and stop.
-- When opening or updating a PR, check the diff and verification results. Reuse a matching PR if one exists. After submission, retrieve the PR URL, base branch, base SHA, and head SHA. Follow the steps below by default, including for draft PRs. Honor explicit instructions to skip a step or stop early.
+- When opening or updating a PR, follow [Submission](#submission).
 - If the user asks you to track a PR until it is ready to merge, also track acceptance testing and approvals against the [merge requirements](ship.md). Merge only with user authorization.
+
+## Submission
+
+Submit only the complete deliverable. For a subtask, return the verified changes to the coordinating session. Respect local-only requests and host permissions. If publication is blocked, report the specific blocker and the verified local state.
+
+1. Check the diff and verification results. Group the task's changes into cohesive commits using the repository's conventions. Keep related implementation and tests together. A single commit is enough for one logical change. Leave unrelated edits and existing staged work outside the submission.
+2. Check the full branch diff against the target base. Push the verified branch and update a matching open PR if one exists. Preserve its draft or ready status unless the user requests a change.
+3. If there is no matching PR, open one **ready for review** by default. Create a draft when the user requests one or the repository requires it.
+4. Retrieve the PR URL, base branch, base SHA, head SHA, and draft status. Verify the submitted revision and status. Continue with follow-up, including for drafts. Honor explicit instructions to skip a step or stop early.
 
 ## Follow-up
 

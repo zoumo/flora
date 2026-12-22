@@ -9,3 +9,4 @@ Use `best-of-n` to compare candidate implementations only when the user explicit
    - When replacing an internal API that still has callers, use `principle-migrate-callers-then-delete-legacy-apis` to migrate callers before removing the old API.
    - If the call chain is difficult to trace, use `principle-minimize-reader-load` to compare levels of indirection and implicit state before and after the change.
 4. Report the structural changes and the results of the behavioral comparison.
+5. Once the comparison confirms the required behavior, [submit the PR](pr.md#submission).

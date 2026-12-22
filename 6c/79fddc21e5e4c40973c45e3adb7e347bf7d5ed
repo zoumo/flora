@@ -1,0 +1,22 @@
+skills/codex-sub-thread/SKILL.md
+  s_75c8f0f054dbd5::t_19e8eca98a8a6f 16,31-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "6c79fddc21e5e4c40973c45e3adb7e347bf7d5ed",
+  "prompts": {},
+  "sessions": {
+    "s_75c8f0f054dbd5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28d74-15e8-71b3-8a9e-836f881a2dc0",
+        "model": "group/super-flora"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_19e8eca98a8a6f": 3
+  }
+}

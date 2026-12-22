@@ -1,0 +1,58 @@
+tools/codex-app-threads/package.json
+  s_00ce0590bd9691::t_b5d9de88c32811 1-16
+tools/codex-app-threads/README.md
+  s_00ce0590bd9691::t_f311dee9cc12e9 13
+  s_00ce0590bd9691::t_b5d9de88c32811 1-12,14-72
+tools/codex-app-threads/server.mjs
+  s_00ce0590bd9691::t_b5d9de88c32811 1-285
+tools/codex-app-threads/server.test.mjs
+  s_00ce0590bd9691::t_ec261e3421dba7 152,157-160,165
+  s_00ce0590bd9691::t_1f5532156b1857 124
+  s_00ce0590bd9691::t_b5d9de88c32811 1-123,125-149,168-172,175-191
+  s_00ce0590bd9691::t_5847204ca7138e 150-151,153-156,161-164,166-167,173-174
+tools/codex-app-threads/.gitignore
+  s_c0dbd5a47ac812::t_1c9be1854bef55 1
+tools/codex-app-threads/package-lock.json
+  s_00ce0590bd9691::t_ac33d7ceb5803e 1-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "595723858c68708ca00f4062925612bb2090cf87",
+  "prompts": {},
+  "sessions": {
+    "s_00ce0590bd9691": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2942e-098d-75b2-9519-4eb3e0b7b8d4",
+        "model": "group/super-flora"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    },
+    "s_c0dbd5a47ac812": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26999-8131-7d52-917d-9731d5fa40d7",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_105a8eae60edaa": 3,
+    "t_16399c4e968de1": 9,
+    "t_1ac22df23778a0": 11,
+    "t_1f5532156b1857": 14,
+    "t_2f52ed69c632d7": 1,
+    "t_31e21f6c657d5e": 2,
+    "t_437d4db1ed9f27": 9,
+    "t_5847204ca7138e": 12,
+    "t_b5d9de88c32811": 12,
+    "t_bcf5ae57f65d56": 1,
+    "t_ce3a761daad718": 8,
+    "t_d9f1aafd0ab302": 3,
+    "t_e504725ce81fdb": 4,
+    "t_ec261e3421dba7": 14,
+    "t_f311dee9cc12e9": 13
+  }
+}

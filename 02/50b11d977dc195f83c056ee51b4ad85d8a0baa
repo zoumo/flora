@@ -1,0 +1,36 @@
+skills/independent-challenge/SKILL.md
+  s_d4d26e92f7db96::t_051d829b4e699f 1-7,9-10,12-13
+  s_d4d26e92f7db96::t_40e143494a5d79 11
+  s_d4d26e92f7db96::t_04cd8d8ad07ef0 8
+skill-manager.yaml
+  s_d4d26e92f7db96::t_051d829b4e699f 58-59
+skills/super-flora/SKILL.md
+  s_d4d26e92f7db96::t_051d829b4e699f 23,30,36-39,41
+  s_d4d26e92f7db96::t_40e143494a5d79 40
+  s_d4d26e92f7db96::t_04cd8d8ad07ef0 42
+  s_d4d26e92f7db96::t_a13d133c848c34 43
+skills/README.md
+  s_d4d26e92f7db96::t_051d829b4e699f 18
+skills/super-flora/playbooks/challenge.md
+  s_d4d26e92f7db96::t_051d829b4e699f 2,4-5
+  s_d4d26e92f7db96::t_40e143494a5d79 3
+  s_d4d26e92f7db96::t_04cd8d8ad07ef0 1
+skills/independent-challenge/agents/openai.yaml
+  s_d4d26e92f7db96::t_051d829b4e699f 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "0250b11d977dc195f83c056ee51b4ad85d8a0baa",
+  "prompts": {},
+  "sessions": {
+    "s_d4d26e92f7db96": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a286fd-7e40-78d3-bef5-1d5891400e1f",
+        "model": "group/super-flora"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  }
+}

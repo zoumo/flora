@@ -1,0 +1,33 @@
+skill-manager.yaml
+  s_0653165dad6183::t_13b9c9fd196fd2 31,39,45,146-147,150-151,156-157
+  s_6fe5c26ed212b4::t_a86ab59403e53b 18-20,148-149,152-155
+skills/multiagents/review-panel/SKILL.md
+  s_6fe5c26ed212b4::t_d8d8d2d12045dc 18-19,22-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d7bf2da9fe833747a9ea65ff0e2110b5d8ff317d",
+  "prompts": {},
+  "sessions": {
+    "s_0653165dad6183": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26de7-54d9-7722-92f9-69571e99fb38",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    },
+    "s_6fe5c26ed212b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26b27-bc2c-72c2-b89b-593b877a5f47",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_507a68ced841f4": 1
+  }
+}

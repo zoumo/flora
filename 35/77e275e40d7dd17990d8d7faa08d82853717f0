@@ -1,0 +1,32 @@
+skills/super-flora/playbooks/refactor.md
+  s_b5d13314a7f233::t_d7c03fe03ce67f 3
+skills/super-flora/playbooks/design.md
+  s_b5d13314a7f233::t_d7c03fe03ce67f 8-10
+skills/super-flora/playbooks/feature.md
+  s_b5d13314a7f233::t_d7c03fe03ce67f 3
+skills/super-flora/playbooks/review.md
+  s_b5d13314a7f233::t_d7c03fe03ce67f 3-5
+skills/super-flora/playbooks/investigate.md
+  s_b5d13314a7f233::t_d7c03fe03ce67f 5
+skills/super-flora/playbooks/fix.md
+  s_b5d13314a7f233::t_d7c03fe03ce67f 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3577e275e40d7dd17990d8d7faa08d82853717f0",
+  "prompts": {},
+  "sessions": {
+    "s_b5d13314a7f233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a268e7-9cf6-7d30-bfdd-937d752d7125",
+        "model": "group/researcher"
+      },
+      "human_author": "zoumo <jim.zoumo@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_d7c03fe03ce67f": 11
+  }
+}

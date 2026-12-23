@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Super Flora
 
+Before delegating, use `flora-models` for each new agent or thread. Match the delegated work to the playbook names below, using `ci-monitor` for read-only CI monitoring. Pass the selected task and role through to the launcher.
+
 ## Select a playbook
 
 Identify the requested outcome, scope, and acceptance criteria. Follow local procedures where available. Apply the playbook requirements in all cases.

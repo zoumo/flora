@@ -14,6 +14,7 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 
 ## 自有 Skill
 
+- [flora-models](multiagents/flora-models/SKILL.md) 管理每个客户端的子任务默认模型。可直接说「把 Codex 的 CI 监控改用 group/free-worker」或「查看评审用的模型」。个人配置保存在 `~/.config/flora/models.json`。
 - [super-flora](super-flora/SKILL.md)：独立任务入口，内置 playbook、诊断和独立验证。
 - [independent-challenge](independent-challenge/SKILL.md)：从原始目标和证据独立检验关键假设，判断现有决策是否仍然成立。
 - 「原则」预设包含 23 个 [Cursor pstack 原则](https://github.com/cursor/plugins/tree/main/pstack/skills)和 2 个 [Flora 本地原则](principles/)。设计方案共享未经证实的前提时，调用 `principle-challenge-shared-assumptions`。任务交接或上下文压缩后恢复工作时，调用 `principle-preserve-task-continuity`。

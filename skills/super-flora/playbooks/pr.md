@@ -24,6 +24,12 @@ For each PR, the session that submitted it tracks CI and independent review in p
 
 Before concluding, retrieve both SHAs again. If either has changed, check CI and review coverage for the current revision. Assess how base changes affect the integrated result under the [merge requirements](ship.md). A SHA change alone does not require a full review. All project checks and approvals required for the change still apply.
 
+### Delegating CI monitoring
+
+The submitting session may delegate read-only CI monitoring to an agent using a lower-cost model. Provide the PR URL, head SHA, and expected checks if known. If delegation is unavailable or the agent stops early, resume monitoring directly.
+
+Have the agent report failures or blockers promptly with the head SHA, check name, run link, and relevant log evidence. Continue tracking the remaining checks and report the final results. If the head changes, notify the submitting session and track the new head separately. The submitting session remains responsible for verifying coverage, deciding on repairs, and reporting the outcome.
+
 ## Limits on Automated Repairs
 
 1. Consolidate CI, review, and acceptance findings by root cause. Use the [review process](review.md) to determine which findings fall within the deliverable's scope and which block the merge. Schedule automated repairs only for confirmed, in-scope blockers that you are authorized to fix. List other findings separately without automatically creating repair tickets or assigning implementation work.

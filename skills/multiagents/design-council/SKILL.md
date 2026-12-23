@@ -5,7 +5,7 @@ description: 组织多个 Agent 独立设计和盲评，选定底稿，合成并
 
 # 设计委员会
 
-主持人负责交付最终方案。
+主持人负责交付最终方案。派发前调用 `flora-models`。提案用任务 `design`、角色 `design-council.proposal`，盲评用任务 `review`、角色 `design-council.judge`。
 
 1. 固定设计目标、硬约束、取舍标准和验收场景。标明哪些偏好由用户决定。
 2. 创建至少两个提案 Agent，分别发送同一份材料。每人提交一份完整方案，写明代价和关键假设。

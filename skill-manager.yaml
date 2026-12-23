@@ -1,6 +1,7 @@
 # flora 元数据清单；由 scripts/skill-manager.ts 读取。
 version: 2
 deploy_to:
+  - antigravity
   - claude_code
   - codex
   - grok
@@ -28,6 +29,7 @@ presets:
   开发工作流:
     - code-review
     - codebase-design
+    - correct
     - create-formal-verification-skill
     - diagnosing-bugs
     - domain-modeling
@@ -40,6 +42,7 @@ presets:
     - ponytail-audit
     - ponytail-review
     - prototype
+    - reflect
     - research
     - setup-matt-pocock-skills
     - statechart
@@ -109,6 +112,8 @@ sources:
         path: best-of-n
       - name: design-council
         path: design-council
+      - name: flora-models
+        path: flora-models
       - name: review-panel
         path: review-panel
   - ref: anthropics/skills
@@ -127,6 +132,8 @@ sources:
   - ref: https://github.com/cursor/plugins
     branch: main
     skills:
+      - name: correct
+        path: pstack/skills/correct
       - name: create-formal-verification-skill
         path: pstack/skills/create-formal-verification-skill
       - name: in-your-own-words
@@ -179,6 +186,8 @@ sources:
         path: pstack/skills/principle-test-behavior-not-implementation
       - name: principle-type-system-discipline
         path: pstack/skills/principle-type-system-discipline
+      - name: reflect
+        path: pstack/skills/reflect
       - name: reframe
         path: pstack/skills/reframe
       - name: sharpen

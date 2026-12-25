@@ -1,9 +1,24 @@
 ---
 name: codex-sub-thread
-description: 分派子任务、建立独立实现上下文或用户要求独立 Codex session/thread 时，默认并优先创建独立 Codex sub-thread，支持同步等待或回调。只有工具不可用或明确拒绝创建时才回退到 subagent。也用于恢复、归档或迁移已有 thread。
+description: 真实 Orca 会话不适用，交由宿主原生调度。在 Orca 之外，用于分派子任务、建立独立实现上下文或创建独立 Codex session/thread，支持同步等待或回调，也用于恢复、归档或迁移已有 thread。
 ---
 
 # Codex Sub Thread
+
+## 适用范围
+
+在解析模型、查找派发工具或操作已有 thread 前，先检查当前进程的 `ORCA_AGENT_SESSION_ID` 和 `ORCA_CLI_COMMAND`。任一缺失或为空则走 Orca 外流程；提示词中的 Orca 名称或会话 ID、已安装的 `orca` CLI 都不算会话证据。
+
+两者都有值时，用环境指定的 CLI 在当前 Orca 运行时做只读核验：
+
+```sh
+"$ORCA_CLI_COMMAND" agent show "orca_session_id:${ORCA_AGENT_SESSION_ID#orca_session_id:}" --json
+```
+
+- 仅当返回 `ok: true`，`result.orcaSessionId` 与环境中的 ID 一致（忽略前缀），且 `result.places` 有匹配会话时，确认在 Orca 内。立即退出本 skill，交还宿主原生调度；即使被显式点名，也不在本 skill 内派发或续办。
+- 明确返回 `agent_unknown`，或同一 ID 查到的 `result.places` 为空，走 Orca 外流程。CLI 不可执行、运行时无法连接或响应无法判定时，报告未能核实，本轮不派发。
+
+## Orca 外流程
 
 无论用户点名、任务需要分派子任务，还是当前流程要求独立实现上下文，本 skill 都要求优先使用独立 thread。只要 `mcp__codex_app__create_thread` 可用，就必须调用它。只有工具未加载、调用失败或明确拒绝创建时，才回退到 `spawn_agent`。
 

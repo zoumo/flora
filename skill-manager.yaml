@@ -109,8 +109,6 @@ sources:
     skills:
       - name: best-of-n
         path: best-of-n
-      - name: design-council
-        path: design-council
       - name: flora-dispatch
         path: flora-dispatch
   - ref: anthropics/skills

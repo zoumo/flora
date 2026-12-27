@@ -4,8 +4,7 @@ Load each named principle at its decision point. Reuse guidance already in conte
 
 ## Choose designers
 
-- For features, default to `best-of-n`. Check shared assumptions after collecting proposals. Compare alternatives within the original budget.
-- For other major decisions, default to `design-council`. Before blind review, the moderator checks shared assumptions and includes any necessary alternatives. The designer combines proposals and tests the result against the original scenario.
+- For features and other major decisions, default to `best-of-n`.
 - Use one designer when requested. A local, reversible decision or unavailable independent participants also permit solo work. Record omitted independent comparisons.
 
 ## Compare proposals

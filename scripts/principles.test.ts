@@ -23,11 +23,11 @@ test("Super Flora routes to principle skills from playbooks only", () => {
   expect([...new Set(references)].sort()).toEqual(names);
 });
 
-test("Design and council check shared premises before choosing a proposal", () => {
+test("Design and best-of-n check shared premises before choosing a proposal", () => {
   const design = readFileSync(join(skills, "super-flora/playbooks/design.md"), "utf8");
-  const council = readFileSync(join(skills, "multiagents/design-council/SKILL.md"), "utf8");
+  const bestOfN = readFileSync(join(skills, "multiagents/best-of-n/SKILL.md"), "utf8");
   expect(design).toMatch(/`principle-challenge-shared-assumptions`[\s\S]*Explain the rationale for the selected solution/);
-  expect(council).toMatch(/`principle-challenge-shared-assumptions`[\s\S]*隐去作者和模型名/);
+  expect(bestOfN).toMatch(/`principle-challenge-shared-assumptions`[\s\S]*remove author and model names/);
 });
 
 test("The principle preset covers local and upstream skills", () => {

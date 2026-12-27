@@ -6,7 +6,7 @@ const document = "/repo/skills/example/playbooks/design.md";
 
 test("Rejects local links and imports to another skill", () => {
   const markdown = [
-    "[relative](../../multiagents/design-council/SKILL.md#rules)",
+    "[relative](../../multiagents/best-of-n/SKILL.md#rules)",
     "[absolute](/Users/jim/.codex/skills/flora-dispatch/SKILL.md)",
     "[home](~/.codex/skills/flora-dispatch/SKILL.md)",
     "[Windows](C:/skills/flora-dispatch/SKILL.md)",
@@ -20,7 +20,7 @@ test("Rejects local links and imports to another skill", () => {
     "`@/Users/jim/.codex/skills/best-of-n/SKILL.md`",
   ].join("\n");
   expect(invalidSkillReferences(markdown, document, entry)).toEqual([
-    "../../multiagents/design-council/SKILL.md#rules",
+    "../../multiagents/best-of-n/SKILL.md#rules",
     "/Users/jim/.codex/skills/flora-dispatch/SKILL.md",
     "~/.codex/skills/flora-dispatch/SKILL.md",
     "C:/skills/flora-dispatch/SKILL.md",
@@ -33,7 +33,7 @@ test("Rejects local links and imports to another skill", () => {
 
 test("Allows names, regular links, and file paths used as data", () => {
   const markdown = [
-    "Use `design-council`.",
+    "Use `best-of-n`.",
     "[current skill](../SKILL.md)",
     "[resource](../references/guide.md)",
     "[upstream source](https://example.com/skills/flora-dispatch/SKILL.md)",

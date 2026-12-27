@@ -1,18 +1,18 @@
 ---
 name: best-of-n
-description: 同一任务有多个可独立生成的候选，且测试或评估能区分优劣时，用统一标准择优。
+description: Compare independent proposals for major design decisions or competing solutions to the same task. Use blind review for tradeoffs and metrics for measurable outcomes.
 ---
 
-# 多候选择优
+# Choose or combine proposals
 
-每个候选按实际任务使用 `flora-dispatch` 派发，角色为 `best-of-n.candidate`。用户给各候选指定的 provider 或模型优先。
+As moderator, use `flora-dispatch` for all assignments. You own the final decision.
 
-1. 固定交付物、输入、基线和尝试预算。先定必过条件，再定排名指标。
-2. 检查评估能否区分合格候选。若只能判合格，报告缺少的指标，停在评估设计。
-3. 按预算创建至少两个独立 Agent，派发同一任务。为每个 Agent 分配独立输出位置，要求交回完整候选及版本。
-4. 收回候选，记录缺席的 Agent。在相同环境按原定标准评估。性能测量有波动时，重复测量并记录范围。
-5. 列出每个候选的版本、必过项和指标。交回胜出版本和选择理由。
+1. Define the deliverable, inputs, baseline, hard constraints, acceptance scenarios, and attempt budget. Agree on ranking metrics or tradeoffs up front. Flag preferences only the user can decide.
+2. Send the same brief to at least two independent agents. Use role `best-of-n.candidate` and task `design` for proposals or the matching task for other work. Give each agent a separate output location. Request a complete, versioned solution with costs and key assumptions.
+3. Resolve differences in how agents interpret the goal. If all proposals share an untested premise, use `principle-challenge-shared-assumptions` and include an alternative without that premise within budget.
+4. Run the same required checks under the same conditions for each candidate. If none qualify, list failed checks and stop. With only one submission, report its evaluation and stop. Compare qualifying candidates.
+   - For design tradeoffs, remove author and model names. Give an independent judge (task `review`, role `best-of-n.judge`) only the anonymous proposals, criteria, and relevant evidence. Ask for a reasoned comparison against each original scenario.
+   - For measurable outcomes, rank by the agreed metrics. Repeat noisy measurements and report ranges. Treat differences within measurement noise as ties. Pass/fail checks alone cannot rank passing candidates.
+5. Choose a qualifying proposal as a starting point. Adopt compatible improvements from other proposals when they help. Evaluate any combined solution as a new version against the same criteria. Verify decisive assumptions with evidence or prototypes and retest the final solution against the original scenarios. If the criteria cannot distinguish finalists, report the tie or missing evidence.
 
-只得到一个候选时，只报告该版本的评估结果。无人达标时报告失败项。差异落在测量波动内时报告并列。混合多个候选会产生新版本，须重新评估。
-
-按 `flora-dispatch` 完成派发与结果回收。若无法创建独立 Agent，说明限制和实际完成的工作。
+Return the final solution, rationale, sources of adopted changes, and results by version. Flag unresolved objections, assumptions, missing submissions, or limits on independent review.

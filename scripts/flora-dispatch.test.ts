@@ -6,10 +6,10 @@ test("a role can explicitly inherit even with task and client defaults", () => {
     codex: {
       default: "worker",
       review: "reviewer",
-      "design-council.judge": "inherit-parent",
+      "best-of-n.judge": "inherit-parent",
     },
   };
-  expect(resolveModel(config, "codex", "review", "design-council.judge")).toBe("inherit-parent");
+  expect(resolveModel(config, "codex", "review", "best-of-n.judge")).toBe("inherit-parent");
   expect(resolveModel(config, "codex", "review", "review.independent")).toBe("reviewer");
   expect(resolveModel(config, "codex", "feature")).toBe("worker");
   expect(resolveModel(config, "claude_code", "review")).toBe("inherit-parent");

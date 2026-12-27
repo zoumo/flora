@@ -21,12 +21,12 @@ Super Flora 定义 [Ready for PR](super-flora/references/ready-for-pr.md) 和 [R
 ## 自有 Skill
 
 - [flora-dispatch](multiagents/flora-dispatch/SKILL.md)：按固定优先级选择子任务派发机制（MASS Superagent `create_ticket` → Orca worker → Codex App MCP `create_thread` → 宿主原生 subagent），并管理每个客户端的默认 provider、模型和推理强度。可直接说「把 Codex 的 CI 监控改用 group/free-worker」或「查看评审用的模型」。个人配置保存在 `~/.config/flora/models.json`。
-- [super-flora](super-flora/SKILL.md)：独立任务入口，内置 playbook、诊断和独立验证。
+- [super-flora](super-flora/SKILL.md)：独立任务入口，内置 playbook、诊断和独立验证。[代码评审](super-flora/playbooks/review.md) 默认交给一位独立评审者。
+- [flora-review](flora-review/SKILL.md) 检查需求和仓库规范，在同一上下文调用 `ponytail-review` 检查质量，汇总为一份报告。
 - [independent-challenge](independent-challenge/SKILL.md)：从原始目标和证据独立检验关键假设，判断现有决策是否仍然成立。
 - 「原则」预设包含 23 个 [Cursor pstack 原则](https://github.com/cursor/plugins/tree/main/pstack/skills)和 2 个 [Flora 本地原则](principles/)。设计方案共享未经证实的前提时，调用 `principle-challenge-shared-assumptions`。任务交接或上下文压缩后恢复工作时，调用 `principle-preserve-task-continuity`。
 - [best-of-n](multiagents/best-of-n/SKILL.md)：独立生成候选，用同一评估择优。
 - [design-council](multiagents/design-council/SKILL.md)：独立提案和盲评，选定底稿，合成并验证完整方案。
-- [review-panel](multiagents/review-panel/SKILL.md)：交给两个独立 reviewer 分别执行 `code-review` 和 `ponytail-review`，汇总有证据的发现。
 - [deepmodule-design](deepmodule-design/SKILL.md)：设计语言无关的深模块，用 TypeSpec 定义接口和数据结构。
 - [harness-agent](harness-agent/SKILL.md)：初始化 harness、合并根入口，并配置后续 Agent 的文档与写入规则。
 - [repo-harness-review](repo-harness-review/SKILL.md)：从 6 个维度评估仓库的 harness，给出证据和一项最小改进。

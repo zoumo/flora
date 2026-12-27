@@ -15,7 +15,7 @@ When the user asks to view, set, or reset default per-client `provider`, model, 
 - Use a single dispatch mechanism per unit of work. Continue the original assignee for rework or incremental review in the same role. Start a fresh context for distinct roles (independent review, blind judge, independent acceptance, independent challenge).
 - Before dispatching, run `bun resolve.ts --json <client> <task> [role]` from the `flora-dispatch` skill directory to resolve `provider`, `model`, and `effort`, using the Super Flora playbook name as `<task>` (`ci-monitor` for read-only CI monitoring). See [models](references/models.md) for resolution details and the manual fallback when Bun is unavailable. Explicit choices from the user take precedence. Omit parameters whose value is `inherit-parent`, and omit reasoning effort when unset.
 - Use the `[类别] <title>` title format where applicable (matching the host's session/thread title rules).
-- **Anti-recursion guard**: If the current session is already a dispatched executor (for example, a MASS Superagent Ticket role or an Orca worker whose prompt contains a Task/Dispatch preamble), do not start outer orchestration (no new Ticket or new Orca Run). Return requests for additional orchestration to the coordinator. Only fall back to a local read-only native subagent when a single assignment explicitly requires read-only splitting (such as `code-review`).
+- **Anti-recursion guard**: If the current session is already a dispatched executor (for example, a MASS Superagent Ticket role or an Orca worker whose prompt contains a Task/Dispatch preamble), do not start outer orchestration (no new Ticket or new Orca Run). Return requests for additional orchestration to the coordinator. Only fall back to a local read-only native subagent when a single assignment explicitly requires read-only splitting.
 
 ## Dispatch Priority (1 -> 2 -> 3 -> 4)
 
@@ -51,7 +51,7 @@ Evaluate in strict order `1 -> 2 -> 3 -> 4` and stop at the first matching level
     - Single-repo independent write tasks: `--worktree new-child --name <slug>`.
     - Read-only tasks (review, design, acceptance, challenge) or caller-managed multi-repo external worktrees (such as `$HOME/.worktrees/...`): `--worktree current`, specifying target paths and write boundaries in the task spec.
   - Write multiline task specs to a file and pass `--spec-file <path>` (avoid heredocs `<<` / `<<<`). Include `--environment local` for local runs and `--task-title` for the title.
-  - For multiple independent tasks (such as `review-panel`, `design-council`, `best-of-n`, or parallel slices), follow Orca's `parallel-start` pattern to launch up to 4 workers in one shell command. After checking every receipt, **end the turn immediately and wait for Orca to wake you**. Never poll `orca orchestration check` or run watch scripts.
+  - For multiple independent tasks (such as `design-council`, `best-of-n`, or parallel slices), follow Orca's `parallel-start` pattern to launch up to 4 workers in one shell command. After checking every receipt, **end the turn immediately and wait for Orca to wake you**. Never poll `orca orchestration check` or run watch scripts.
   - For rework or incremental review in the same role, run `orca orchestration send --to dispatch:<dispatch_id> --subject '<title>' --body-file <path>` (Orca automatically reopens closed workers). Inspect status and logs with `worker-show`, `worker-read --dispatch <id> --source transcript`, `worker-list`, and `inbox --terminal run:<run_id>`.
 
 ### 3. Codex App MCP (`mcp__codex_app__create_thread`)

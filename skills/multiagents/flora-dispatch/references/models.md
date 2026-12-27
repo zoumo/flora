@@ -4,7 +4,7 @@
 
 1. Explicit `provider`, model, or reasoning effort choices from the user take precedence. Keep the existing session's settings when reusing or resuming a session. Preferences apply only to authorized dispatches; the caller controls count and parallelism.
 2. Choose `<task>` from the deliverable using the Super Flora playbook name (for example `diagnose`, `fix`, `feature`, or `verify`), or `ci-monitor` for read-only CI monitoring. Pass `<role>` when the caller provides one.
-3. From the `flora-dispatch` skill directory, run `bun resolve.ts --json <client> <task> [role]` (for example `bun resolve.ts --json orca feature` or `bun resolve.ts --json codex review review-panel.code-review`).
+3. From the `flora-dispatch` skill directory, run `bun resolve.ts --json <client> <task> [role]` (for example `bun resolve.ts --json orca feature` or `bun resolve.ts --json codex review review.independent`).
    - Output JSON contains `model`, plus optional `provider` and reasoning effort `effort`. Without `--json`, only the model name is printed.
    - Without Bun, read `~/.config/flora/models.json` directly and pick the first matching key in order `[role, task, "default"]` under the target client.
    - Select the whole entry; never inherit `provider`, `model`, or `effort` across keys. A provider-only entry resolves `model` as `"inherit-parent"`.
@@ -27,7 +27,7 @@ The personal config file `~/.config/flora/models.json` is grouped by client key 
     "feature": "group/coder",
     "ci-monitor": "group/free-worker",
     "review": "group/super-flora",
-    "review-panel.ponytail-review": "inherit-parent"
+    "review.independent": "inherit-parent"
   }
 }
 ```

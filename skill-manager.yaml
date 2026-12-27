@@ -27,7 +27,7 @@ presets:
     - dingtalk-chat
     - dingtalk-minutes
   开发工作流:
-    - code-review
+    - flora-review
     - codebase-design
     - correct
     - create-formal-verification-skill
@@ -37,7 +37,6 @@ presets:
     - grill-with-docs
     - grilling
     - handoff
-    - implement
     - improve-codebase-architecture
     - maintain-formal-verification-skill
     - maintain-verification-skill
@@ -48,7 +47,6 @@ presets:
     - research
     - setup-matt-pocock-skills
     - statechart
-    - tdd
     - teach
     - to-spec
     - to-tickets
@@ -87,6 +85,8 @@ sources:
     skills:
       - name: deepmodule-design
         path: deepmodule-design
+      - name: flora-review
+        path: flora-review
       - name: harness-agent
         path: harness-agent
       - name: independent-challenge
@@ -113,8 +113,6 @@ sources:
         path: design-council
       - name: flora-dispatch
         path: flora-dispatch
-      - name: review-panel
-        path: review-panel
   - ref: anthropics/skills
     skills:
       - name: skill-creator
@@ -227,20 +225,17 @@ sources:
         path: skills/manage-skills
   - ref: mattpocock/skills
     skills:
-      - name: code-review
       - name: codebase-design
       - name: diagnosing-bugs
       - name: domain-modeling
       - name: grill-with-docs
       - name: grilling
       - name: handoff
-      - name: implement
       - name: improve-codebase-architecture
       - name: prototype
       - name: research
       - name: retro
       - name: setup-matt-pocock-skills
-      - name: tdd
       - name: teach
       - name: to-spec
       - name: to-tickets

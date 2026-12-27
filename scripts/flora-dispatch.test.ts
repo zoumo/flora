@@ -10,7 +10,7 @@ test("a role can explicitly inherit even with task and client defaults", () => {
     },
   };
   expect(resolveModel(config, "codex", "review", "design-council.judge")).toBe("inherit-parent");
-  expect(resolveModel(config, "codex", "review", "review-panel.code-review")).toBe("reviewer");
+  expect(resolveModel(config, "codex", "review", "review.independent")).toBe("reviewer");
   expect(resolveModel(config, "codex", "feature")).toBe("worker");
   expect(resolveModel(config, "claude_code", "review")).toBe("inherit-parent");
   expect(resolveModel({ codex: {} }, "codex", "review")).toBe("inherit-parent");
@@ -58,14 +58,14 @@ test("role-level overrides do not inherit provider or effort from task or defaul
     orca: {
       default: { provider: "codex", model: "worker", effort: "medium" },
       review: { provider: "claude", model: "reviewer", effort: "high" },
-      "review-panel.code-review": "inherit-parent",
-      "review-panel.ponytail-review": { provider: "inherit-parent", model: "inherit-parent" },
+      "review.independent": "inherit-parent",
+      "review.specialist": { provider: "inherit-parent", model: "inherit-parent" },
     },
   };
-  expect(resolveSelection(config, "orca", "review", "review-panel.code-review")).toEqual({
+  expect(resolveSelection(config, "orca", "review", "review.independent")).toEqual({
     model: "inherit-parent",
   });
-  expect(resolveSelection(config, "orca", "review", "review-panel.ponytail-review")).toEqual({
+  expect(resolveSelection(config, "orca", "review", "review.specialist")).toEqual({
     provider: "inherit-parent",
     model: "inherit-parent",
   });

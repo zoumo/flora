@@ -12,6 +12,12 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 `bun run lint` 检查 skill 文档中的本地链接和路径导入。
 引用其他 `SKILL.md` 时，相对路径和绝对路径都会触发错误。
 
+## 项目验证
+
+Super Flora 定义 [Ready for PR](super-flora/references/ready-for-pr.md) 和 [Ready for Merge](super-flora/references/ready-for-merge.md)。项目在现有 `AGENTS.md`、Harness 或开发指南中说明各阶段的必查项、触发条件、执行命令、CI 覆盖范围和证据位置。可用这两个门禁名称作为章节标题。
+
+需要为项目创建或维护真实应用的操作与验收指引时，使用「开发工作流」预设从 Cursor PStack 直接安装的 `create-verification-skill` 和 `maintain-verification-skill`。
+
 ## 自有 Skill
 
 - [flora-dispatch](multiagents/flora-dispatch/SKILL.md)：按固定优先级选择子任务派发机制（MASS Superagent `create_ticket` → Orca worker → Codex App MCP `create_thread` → 宿主原生 subagent），并管理每个客户端的默认 provider、模型和推理强度。可直接说「把 Codex 的 CI 监控改用 group/free-worker」或「查看评审用的模型」。个人配置保存在 `~/.config/flora/models.json`。

@@ -24,16 +24,15 @@ Identify the requested outcome, scope, and acceptance criteria. Follow local pro
 | Assess a change | [review](playbooks/review.md) |
 | Independently test whether a decision still holds | [challenge](playbooks/challenge.md) |
 | Conduct independent acceptance testing | [verify](playbooks/verify.md) |
-| Open, inspect, or track a pull request (PR) | [pr](playbooks/pr.md) |
+| Open or update a pull request (PR) | [create-pr](playbooks/create-pr.md) |
+| Inspect a PR or follow it synchronously | [follow-pr](playbooks/follow-pr.md) |
 | Merge or enable auto-merge | [ship](playbooks/ship.md) |
 | Inspect or change system state | [operate](playbooks/operate.md) |
 | Produce text | [write](playbooks/write.md) |
 
 Read only the matching playbook. Select again when the goal or phase changes, after a failure, on handoff, or when new evidence could change a decision. Identify who can act and where to stop. A clarification alone keeps the current playbook.
 
-After verifying a completed fix, feature, or refactor, continue to [PR submission](playbooks/pr.md#submission) by default. The session responsible for the whole deliverable submits it once. Contributors return their changes and evidence to that session. Honor user instructions to stop earlier or keep work local.
-
-For published PRs, including drafts, follow the [PR playbook](playbooks/pr.md) for continuous integration (CI), independent review, incremental review, and limits on automated repairs. Respect explicit limits from the user.
+For fixes, features and refactors, the session responsible for each complete PR continues to [create-pr](playbooks/create-pr.md) by default. Contributors return changes and evidence to that session. Honor local-only requests and earlier stopping points. Report verified results and remaining gaps.
 
 On retry or handoff, verify the goal, constraints, permissions, contributors, workspace, version, evidence, and blockers. Take over writes only after the previous writer stops. Resume at the first incomplete step.
 

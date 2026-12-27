@@ -1,23 +1,23 @@
-# Independent Acceptance Testing
+# Verify acceptance independently
 
 ## Requester
 
-1. Identify the exact revision under test and the original acceptance criteria.
-2. Give the independent verifier the revision, acceptance criteria, and available verification instructions.
-3. Collect the acceptance record. If no independent verifier is available, record `BLOCKED` and end acceptance testing.
+Give an independent verifier the exact revision, original criteria, project instructions, evidence, and deferred scenarios. Collect the verdict even when developer tests and CI pass. If no independent verifier is available, record `BLOCKED` and stop.
 
 ## Verifier
 
-Treat the artifact under test as read-only. Independent acceptance testing is required even when the implementer has tested the change and continuous integration (CI) results are available.
+Keep the deliverable read-only.
 
-1. Follow project instructions to select the entry point, environment, and commands. If instructions are unavailable, derive the checks from actual usage. When repeated verification requires recreating the same scenario, use `principle-build-the-lever` to keep a reusable probe outside the artifact under test.
-2. Run the acceptance scenarios through the actual entry point. For a pull request (PR), compare the base revision with the revision under test.
-3. Compare expected and actual results for each criterion. If existing evidence covers only test doubles, intermediate artifacts, or other versions, use `principle-prove-it-works` to verify the actual deliverable. Identify any remaining gaps in coverage.
-4. Return the acceptance record. If the project specifies a storage location, save the record there and include its location.
+1. Choose the environment, commands, and entry point from the project's verification guide or skill. Otherwise follow actual usage. For repeated scenarios, use `principle-build-the-lever` to keep a reusable probe outside the deliverable.
+2. Personally exercise each acceptance scenario through the real entry point. For PRs, compare the base and proposed revisions. For UI changes, interact with a matching preview or application. Start one if needed. Use screenshots and traces as supporting evidence.
+3. For broader regression checks, wait for matching runs or reuse results. Check the revision, inputs, environment, assertions, outcomes, and skipped or filtered cases. Run missing, affected, and mandatory checks. If impact is unclear, run the full relevant suite.
+4. Compare expected and actual results per criterion. If evidence covers only test doubles, intermediate artifacts, or other versions, use `principle-prove-it-works` on the deliverable.
 
-Include the verifier's identity, revision under test, and overall verdict in the acceptance record. Record the result and evidence location for each acceptance criterion. Include the base revision when comparing two revisions. Provide reproducible commands and their output or a record of interactions through the actual entry point.
+## Return the verdict
 
-- `PASS` — All acceptance criteria are met.
-- `PASS+NOTES` — All acceptance criteria are met, with observations that do not affect acceptance.
-- `FAIL` — At least one acceptance criterion is unmet. Record the failing scenario.
-- `BLOCKED` — No failure was observed, but required inputs, an environment, or evidence are missing. Record the unverified items.
+Record your identity, tested revisions, coverage gaps, and each criterion's result and evidence location. Include commands and output or an interaction record. If the project specifies where to save the record, save it there and return the location.
+
+- `PASS` means all criteria passed.
+- `PASS+NOTES` means all criteria passed with nonblocking observations.
+- `FAIL` means a criterion failed. Identify the scenario.
+- `BLOCKED` means no observed failure, but missing inputs, environment, or evidence prevent a verdict. List unverified items.

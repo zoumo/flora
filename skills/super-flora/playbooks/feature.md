@@ -1,8 +1,8 @@
-# Feature Implementation
+# Implement a feature
 
-1. Derive the goal, non-goals, and existing behavior to preserve from the user's request and any existing plan. Express acceptance criteria in terms of inputs and observable outcomes.
-2. Identify the entry points users actually use and the affected callers. When introducing new data or shared state, use `principle-foundational-thinking` to trace a real input and establish the data's structure, ownership, and lifecycle.
-3. Select a solution using the [feature design process](design.md). Establish the scope and acceptance criteria before implementation. At each handoff, use `principle-preserve-task-continuity` to pass both along with the design rationale and supporting evidence. Record new requirements separately and change scope only after the user confirms.
-4. Implement the target behavior according to the selected design, covering affected existing inputs. If several code paths evaluate the same state, use `principle-model-the-domain` to define state transitions consistently. If the types permit invalid combinations, use `principle-type-system-discipline` to constrain how values can be constructed.
-5. Verify each criterion through the actual entry points. Report the results and any gaps in coverage.
-6. Once the feature passes verification, [submit the PR](pr.md#submission).
+1. Define scope, exclusions, and behavior to preserve from the request and plan. Specify inputs and observable acceptance criteria. Record new requirements separately. Get user approval for scope changes.
+2. Identify user entry points and affected callers. For new data or shared state, use `principle-foundational-thinking` to trace a real input, its structure, owner, and lifetime.
+3. [Choose a design](design.md). At handoff, use `principle-preserve-task-continuity` to pass on scope, criteria, rationale, and evidence.
+4. Implement the design for new and existing inputs. If several paths interpret the same state, use `principle-model-the-domain` to align transitions. If types allow invalid combinations, use `principle-type-system-discipline` to constrain construction.
+5. Exercise the real entry point and test affected callers. For each criterion, record evidence or a pending check and its environment.
+6. [Submit the PR](create-pr.md) with the results.

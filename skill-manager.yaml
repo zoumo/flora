@@ -31,6 +31,7 @@ presets:
     - codebase-design
     - correct
     - create-formal-verification-skill
+    - create-verification-skill
     - diagnosing-bugs
     - domain-modeling
     - grill-with-docs
@@ -39,6 +40,7 @@ presets:
     - implement
     - improve-codebase-architecture
     - maintain-formal-verification-skill
+    - maintain-verification-skill
     - ponytail-audit
     - ponytail-review
     - prototype
@@ -133,10 +135,14 @@ sources:
         path: pstack/skills/correct
       - name: create-formal-verification-skill
         path: pstack/skills/create-formal-verification-skill
+      - name: create-verification-skill
+        path: pstack/skills/create-verification-skill
       - name: in-your-own-words
         path: pstack/skills/in-your-own-words
       - name: maintain-formal-verification-skill
         path: pstack/skills/maintain-formal-verification-skill
+      - name: maintain-verification-skill
+        path: pstack/skills/maintain-verification-skill
       - name: principle-attack-the-premise
         path: pstack/skills/principle-attack-the-premise
       - name: principle-boundary-discipline

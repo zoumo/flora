@@ -1,12 +1,11 @@
-# Refactoring
+# Refactor code
 
-Use `best-of-n` to compare candidate implementations only when the user explicitly requests it.
+Use `best-of-n` only on explicit request.
 
-1. Specify the structural change and the behavior to preserve. For a phased migration, use `principle-outcome-oriented-execution` to identify the final entry point and the criteria for retiring transitional paths.
+1. Define the structural change and behavior to preserve. For phased migrations, use `principle-outcome-oriented-execution` to specify the final entry point and when to retire temporary paths.
 2. Record representative inputs, outputs, and side effects.
-3. Refactor the implementation and check the final revision using the same inputs. Apply the principles relevant to the change.
-   - If a legacy path appears obsolete, use `principle-subtract-before-you-add` to verify dependencies and remove obsolete parts first.
-   - When replacing an internal API that still has callers, use `principle-migrate-callers-then-delete-legacy-apis` to migrate callers before removing the old API.
-   - If the call chain is difficult to trace, use `principle-minimize-reader-load` to compare levels of indirection and implicit state before and after the change.
-4. Report the structural changes and the results of the behavioral comparison.
-5. Once the comparison confirms the required behavior, [submit the PR](pr.md#submission).
+3. Refactor with the applicable checks.
+   - For potentially obsolete paths, use `principle-subtract-before-you-add`. Check dependencies, then remove unused paths first.
+   - When replacing an internal API, use `principle-migrate-callers-then-delete-legacy-apis` to migrate callers before removal.
+   - For complex call chains, use `principle-minimize-reader-load` to compare indirection and hidden state before and after.
+4. Replay the inputs on the final revision. Report the structural changes and comparison results. Once behavior matches, [submit the PR](create-pr.md).

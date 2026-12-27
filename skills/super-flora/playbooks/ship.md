@@ -1,24 +1,17 @@
-# Merge
+# Merge a pull request
 
-Process pull requests (PRs) individually in dependency order. Pause each dependent PR until its prerequisites have merged. If a downstream change depends on a published upstream artifact, use `principle-sequence-verifiable-units` to confirm that the exact version consumed downstream is available and has passed verification.
+Process PRs individually after their dependencies merge. For published dependencies, use `principle-sequence-verifiable-units` to confirm the exact version consumed is available and verified.
 
-## Technical Prerequisites
+## Ready for Merge
 
-Record the base branch, base commit, head commit, and original acceptance criteria. The following checks may run in parallel.
+1. Record the base branch, both SHAs, and original criteria. Check [Ready for Merge](../references/ready-for-merge.md). Arrange missing [reviews](review.md), [acceptance tests](verify.md), and project checks in parallel where possible.
+2. If revisions, requirements, or environments change, reassess review and acceptance. For changed commits, compare patches with `git patch-id`. Assess base changes separately against the integrated result.
+3. Record the current revision and reasons for reusing evidence. Repeat affected checks, or all checks if impact is unclear. Return blockers and failing scenarios to the implementer.
 
-- Code changes have undergone [independent review](review.md) and have no unresolved blockers.
-- [Independent acceptance testing](verify.md) of the final integrated revision returned `PASS` or `PASS+NOTES`.
-- All required project checks have passed and all required approvals are in place.
+For readiness alone, report the verdict and stop.
 
-If the revision, requirements, or environment change, reassess the review and acceptance evidence. When commits change, compare patches using `git patch-id` and separately assess how changes to the base affect the integrated result.
-Run any missing checks and repeat affected checks. Repeat all checks if the impact is unclear. When reusing evidence, record the current revision and the rationale for reuse.
+## Merge with user authorization
 
-Send blockers and failing scenarios back to the implementer. For a readiness assessment alone, report the result and stop.
-
-## Execution
-
-1. Immediately before merging or enabling auto-merge, retrieve the base branch and both commit SHAs again. If any have changed, reassess the technical prerequisites.
-2. Stop unless the user has authorized the merge and all technical prerequisites are met. Otherwise, merge or enable auto-merge according to project conventions.
-3. Retrieve the merge status and base branch. While the PR is queued, track revisions and check results until the merge completes or a specific blocker emerges.
-
-Report the revisions, review verdict, acceptance verdict, and merge outcome for each PR. If blocked, list the unmet requirements.
+1. Immediately before merging or enabling auto-merge, refresh the base branch and both SHAs. Reassess any change. Proceed only with user authorization and all prerequisites met.
+2. Merge or enable auto-merge per project conventions. Read back the status and base branch. While queued, track revisions and checks until merged or blocked.
+3. Report each PR's revisions, review and acceptance verdicts, merge outcome, and unmet requirements.

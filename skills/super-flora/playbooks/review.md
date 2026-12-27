@@ -1,25 +1,21 @@
-# Review
+# Review a change
 
-Use `review-panel` by default for code review. Assign two independent reviewers, one using `code-review` and the other using `ponytail-review`.
+Default to `review-panel` with two independent reviewers, one using `code-review`, the other `ponytail-review`. Use one independent reviewer for all checks when requested or for changes limited to documentation, comments, or one configuration setting. If a required reviewer is unavailable, report uncovered checks. Self-review cannot replace independent review.
 
-For changes confined to documentation, comments, or a single configuration setting, or when the user requests one reviewer, have one independent reviewer perform all applicable checks.
-If a required reviewer is unavailable, report the outstanding review items. Self-review cannot satisfy the independent review requirement.
+## Set the scope
 
-## Review Scope
+Give reviewers both revisions, original requirements, exclusions, behavior to preserve, and acceptance criteria. Keep the worktree read-only.
 
-Establish the base revision, revision under review, original requirements, non-goals, behavior to preserve, and acceptance criteria. Give all reviewers the scope for this round. Conduct the review in read-only mode.
+- Initially, review the full diff.
+- On subsequent reviews, recheck open findings. Limit new findings to changes since the last review and their direct effects. Consult broader context as needed. Explain which prior conclusions still hold.
+- Repeat the full review if records are unreliable, core design or requirements change, a public contract changes, or impact is unclear. Explain why and preserve the repair count.
 
-- Cover the full diff in the initial review.
-- Start each subsequent review from the last reviewed revision. Recheck every open finding and inspect the new diff and its direct effects. Consult the full context as needed, but keep the search for new issues within scope. Retain conclusions that still apply and document why they remain valid.
-- Repeat the full review if reliable records of the previous review are unavailable, the core design or requirements change, a public contract changes, or the impact cannot be bounded. Explain why and carry forward the number of repair rounds used on the original task.
+## Assess findings
 
-## Assessment and Reporting
+1. Check project requirements and acceptance criteria through actual usage paths. For protocol or error handling in business logic, check placement with `principle-boundary-discipline`. For tests that bypass real behavior or assert internal calls, use `principle-test-behavior-not-implementation` to assess regression coverage.
+2. Record each defect's location, trigger, impact, and evidence. Compare with the base when attribution is unclear. Mark unsupported findings unverified. Refer disputes to an independent reviewer.
+3. Assess severity, scope, and merge impact separately. Fixes require authorization.
 
-1. Check the current review scope against the original acceptance criteria and project requirements.
-2. Investigate potential issues along actual usage paths. When business logic interprets external protocols or errors directly, use `principle-boundary-discipline` to check where that responsibility belongs. When a test bypasses the actual path or asserts only internal calls, use `principle-test-behavior-not-implementation` to determine whether it can detect user-visible regressions.
-3. For each defect, document its location, trigger, impact, and supporting evidence. Assess severity, scope, and merge-blocking status independently. Compare against the baseline if attribution is unclear. Mark findings as unverified when evidence is insufficient.
-4. Have an independent reviewer investigate disputed findings. Record the reviewers, revisions, blockers, and gaps in coverage.
+Block on unmet requirements, introduced regressions, and significant security or data risks. List and defer existing defects, new requirements, speculative safeguards, and incidental improvements by default. Report out-of-scope release blockers separately.
 
-Violations of the original requirements, regressions introduced by the change, and significant security or data risks should block the merge. By default, list and defer pre-existing defects, new requirements, speculative safeguards, and incidental improvements. If an out-of-scope issue violates a release gate, report it as a blocker and handle it separately. Severity alone does not authorize a fix.
-
-For a review-only request, stop after reporting the verdict.
+Report reviewers, revisions, coverage gaps, blockers, and verdict. For review alone, stop here.

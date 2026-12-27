@@ -1,5 +1,6 @@
-# Independent Challenge
+# Challenge a decision
 
-1. The coordinator selects someone who took part in neither the original design nor the implementation. Have them use `independent-challenge` in a fresh context to examine one open question. Provide the original goal, constraints, authorizations, version, and primary evidence first. Supply the original proposal, trade-offs, and history of fixes separately for consultation after the challenger forms an independent judgment. Report a blocker if no independent challenger is available.
-2. Select the next playbook based on the evidence. [Fix](fix.md) deviations from the design, [investigate](investigate.md) gaps in the evidence, [revisit the design](design.md) if a premise fails, [refactor](refactor.md) to remove unnecessary special cases, or [repeat acceptance testing](verify.md) if the basis for acceptance is invalid. Refer changes to commitments, scope, or authorization to the user for a decision.
-3. Record the conclusion and its rationale. If the original decision stands, resume where work paused. If it changes, recheck affected downstream results before resuming. Carry forward the original authorization, stopping conditions, number of repair rounds already used, and all review and acceptance requirements.
+1. Choose a challenger who neither designed nor implemented the change. Assign one question in a fresh context using `independent-challenge`. If unavailable, report the blocker.
+2. Give the challenger the goal, constraints, permissions, version, and primary evidence. Share the proposal, tradeoffs, and repair history only after the challenger forms a judgment.
+3. Record the verdict and reasons. If the decision stands, resume where work paused. Otherwise, [investigate missing evidence](investigate.md), [fix deviations](fix.md), [revisit failed assumptions](design.md), [remove special cases](refactor.md), or [repeat invalidated acceptance tests](verify.md).
+4. Recheck affected results before resuming. Preserve permissions, stop conditions, repair counts, and review and acceptance requirements. Ask the user to decide changes to commitments, scope, or permissions.

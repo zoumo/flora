@@ -83,9 +83,6 @@ sources:
   - type: local
     ref: skills
     skills:
-      - name: codex-sub-thread
-        path: codex-sub-thread
-        deploy_to: [codex]
       - name: deepmodule-design
         path: deepmodule-design
       - name: harness-agent
@@ -112,8 +109,8 @@ sources:
         path: best-of-n
       - name: design-council
         path: design-council
-      - name: flora-models
-        path: flora-models
+      - name: flora-dispatch
+        path: flora-dispatch
       - name: review-panel
         path: review-panel
   - ref: anthropics/skills

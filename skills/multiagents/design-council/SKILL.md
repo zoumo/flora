@@ -5,7 +5,7 @@ description: 组织多个 Agent 独立设计和盲评，选定底稿，合成并
 
 # 设计委员会
 
-主持人负责交付最终方案。派发前调用 `flora-models`。提案用任务 `design`、角色 `design-council.proposal`，盲评用任务 `review`、角色 `design-council.judge`。
+主持人负责交付最终方案。使用 `flora-dispatch` 派发提案与盲评 Agent：提案用任务 `design`、角色 `design-council.proposal`，盲评用任务 `review`、角色 `design-council.judge`。
 
 1. 固定设计目标、硬约束、取舍标准和验收场景。标明哪些偏好由用户决定。
 2. 创建至少两个提案 Agent，分别发送同一份材料。每人提交一份完整方案，写明代价和关键假设。
@@ -17,4 +17,4 @@ description: 组织多个 Agent 独立设计和盲评，选定底稿，合成并
 
 交回完整方案，附底稿选择理由、关键改动及其来源、验证结果。列出仍可能改变结论的异议、用户偏好和未验证项。若独立提案或盲评受限，说明实际参与方式。
 
-派发时使用宿主工具：Superagent 优先用 `create_ticket`，Claude Code 用 `Agent`，Codex 用 `spawn_agent`。若无法创建独立 Agent，说明限制和实际完成的工作。
+按 `flora-dispatch` 完成派发与结果回收。若无法创建独立 Agent，说明限制和实际完成的工作。

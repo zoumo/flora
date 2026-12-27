@@ -8,7 +8,7 @@ function modelMap(value: unknown, key: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-type Selection = { model: string; effort?: string };
+export type Selection = { provider?: string; model: string; effort?: string };
 
 export function resolveSelection(config: unknown, client: string, task: string, role?: string): Selection {
   const clients = modelMap(config, "models.json");
@@ -18,15 +18,24 @@ export function resolveSelection(config: unknown, client: string, task: string, 
     if (!key || !Object.hasOwn(models, key)) continue;
     const value = models[key];
     const entry = typeof value === "string" ? { model: value } : modelMap(value, `${client}.${key}`);
-    const { model, effort } = entry;
-    if (typeof model !== "string" || !model.trim()) {
+    const { provider, model, effort } = entry;
+    if (provider !== undefined && (typeof provider !== "string" || !provider.trim())) {
+      throw new Error(`Invalid provider at ${client}.${key}`);
+    }
+    if (model !== undefined && (typeof model !== "string" || !model.trim())) {
       throw new Error(`Invalid model at ${client}.${key}`);
     }
-    if (effort === undefined) return { model: model.trim() };
-    if (typeof effort !== "string" || !/^(none|minimal|low|medium|high|xhigh|max|ultra|persistent)$/.test(effort)) {
+    if (model === undefined && provider === undefined) {
+      throw new Error(`Invalid model at ${client}.${key}`);
+    }
+    const resolvedModel = model === undefined ? "inherit-parent" : model.trim();
+    if (effort !== undefined && (typeof effort !== "string" || !/^(none|minimal|low|medium|high|xhigh|max|ultra|persistent)$/.test(effort))) {
       throw new Error(`Invalid effort at ${client}.${key}`);
     }
-    return { model: model.trim(), effort };
+    const selection: Selection = { model: resolvedModel };
+    if (provider !== undefined) selection.provider = provider.trim();
+    if (effort !== undefined) selection.effort = effort;
+    return selection;
   }
   return { model: "inherit-parent" };
 }

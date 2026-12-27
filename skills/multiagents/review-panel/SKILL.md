@@ -5,7 +5,7 @@ description: 用户要求对同一改动开展独立的多角度代码评审时�
 
 # 代码评审小组
 
-派发前分别调用 `flora-models`。任务为 `review`，两位 reviewer 的角色依次为 `review-panel.code-review` 和 `review-panel.ponytail-review`。
+使用 `flora-dispatch` 派发两位只读 reviewer，任务为 `review`，角色依次为 `review-panel.code-review` 和 `review-panel.ponytail-review`。
 
 首次评审检查完整差异。增量复审时，把上次已审版本、未关闭项、新增差异和直接影响范围传给两位 reviewer 及其下游评审者。所有人按同一范围执行各自的检查，可查阅完整上下文。无法界定影响时说明原因，转为全量评审。
 
@@ -20,7 +20,7 @@ description: 用户要求对同一改动开展独立的多角度代码评审时�
 5. 按根因合并发现。每项只在最直接的评审方向展示一次，保留各方证据和来源。
 6. 按下方模板汇总报告。
 
-派发工具按宿主选择：Superagent 优先用 `create_ticket`，Claude Code 用 `Agent`，Codex 用 `spawn_agent`。两位 reviewer 只读评审。
+按 `flora-dispatch` 完成派发与结果回收。若无法创建独立 Agent，说明限制和未检查项。
 
 ## 报告格式
 

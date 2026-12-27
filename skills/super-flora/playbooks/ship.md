@@ -6,7 +6,7 @@ Process PRs individually after their dependencies merge. For published dependenc
 
 1. Record the base branch, both SHAs, and original criteria. Check [Ready for Merge](../references/ready-for-merge.md). Arrange missing [reviews](review.md), [acceptance tests](verify.md), and project checks in parallel where possible.
 2. If revisions, requirements, or environments change, reassess review and acceptance. For changed commits, compare patches with `git patch-id`. Assess base changes separately against the integrated result.
-3. Record the current revision and reasons for reusing evidence. Repeat affected checks, or all checks if impact is unclear. Return blockers and failing scenarios to the implementer.
+3. Record the current revision and reasons for reusing evidence. Follow pending work and assign uncovered requirements. Explain any need for broader checks. Return blockers and failing scenarios to the implementer.
 
 For readiness alone, report the verdict and stop.
 

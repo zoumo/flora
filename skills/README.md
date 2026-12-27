@@ -16,6 +16,8 @@ skill 之间按名称引用。普通文档和资源仍使用文档链接。
 
 Super Flora 定义 [Ready for PR](super-flora/references/ready-for-pr.md) 和 [Ready for Merge](super-flora/references/ready-for-merge.md)。项目在现有 `AGENTS.md`、Harness 或开发指南中说明各阶段的必查项、触发条件、执行命令、CI 覆盖范围和证据位置。可用这两个门禁名称作为章节标题。
 
+独立验收者验证真实用户路径，补齐无人负责的覆盖缺口，交回结论和待完成项后即可退出。PR 负责人跟进到所有必验项通过。项目说明测试成本，执行环境决定如何调度和隔离。
+
 需要为项目创建或维护真实应用的操作与验收指引时，使用「开发工作流」预设从 Cursor PStack 直接安装的 `create-verification-skill` 和 `maintain-verification-skill`。
 
 ## 自有 Skill

@@ -2,10 +2,12 @@
 
 Read the repository's merge requirements in its agent instructions, harness or development guide. Identify applicable checks, triggers, approvals and evidence locations. Check actual CI runs against the workflow for the final integrated revision, including skipped and filtered cases.
 
-The submitting session must confirm:
+The PR owner collects evidence for the final base and head. Follow pending jobs and assignments to completion. Check the actual tested revision or artifact, inputs, environment, assertions and outcomes. Reuse matching evidence and refresh only invalidated results or mandatory reruns. Assign any remaining gap once.
 
-- All required checks and approvals are satisfied. Every deferred scenario has a result.
+Before merging, confirm:
+
+- Every required check and deferred requirement passed. All required approvals are in place.
 - Independent review has no unresolved blockers.
-- Independent acceptance covers the original criteria and returned PASS or PASS+NOTES.
+- Independent acceptance returned PASS or PASS+NOTES for its scope. Together the results cover every original criterion.
 
-Wait for matching work in progress. Reuse evidence when the revision, inputs, environment, assertions and actual outcome still cover the requirement. Honor mandatory reruns. Run uncovered checks in an appropriate environment, including locally when CI is absent. Missing required evidence blocks merge.
+Pending, failed or unverified requirements block merge, even with a passing acceptance verdict.

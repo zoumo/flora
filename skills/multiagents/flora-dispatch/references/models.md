@@ -11,6 +11,8 @@
    - If the file or matching key is absent, return `{"model":"inherit-parent"}`. On config errors, report the offending key and fall back to the host default.
 4. Both `provider` and `model` accept `"inherit-parent"` (omit the corresponding parameter to keep host default behavior). Verify that the chosen model and effort are supported by the selected `provider` and tool (for Orca, run `"$ORCA_CLI_COMMAND" agent models --json`; for Codex, use `list_agent_models`). If a default is unavailable or unsupported, note the limitation and fall back to the host default. If an explicit user choice is unavailable, inform the user and confirm a replacement first.
 
+For `best-of-n.candidate.*`, mark an unsupported configured route unavailable and let the moderator try the next candidate. This overrides the host-default fallback above. A host that cannot select the requested provider cannot run that route.
+
 ## Managing Preferences
 
 The personal config file `~/.config/flora/models.json` is grouped by client key (`orca`, `codex`, `claude_code`, `antigravity`, `grok`, `pi`, etc.). Each group maps task names, role names, or `default` to either a model string or an object containing `provider`, `model`, and/or `effort` (at least one of `provider` or `model` is required). Example:

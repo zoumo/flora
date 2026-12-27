@@ -14,7 +14,7 @@ For an open decision, use `best-of-n` if any of these apply:
 - Reversing the choice would be costly.
 - Viable approaches involve consequential tradeoffs that available evidence cannot resolve.
 
-For other open decisions, have one designer sketch two materially different approaches. If independent designers are unavailable, use the same fallback and report the limitation.
+If `best-of-n` cannot deliver two independent candidates, report the blocker and stop. For other open decisions, have one designer sketch two materially different approaches.
 
 ## Compare proposals
 

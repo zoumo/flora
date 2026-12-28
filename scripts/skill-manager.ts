@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 export const manifestPath = resolve(import.meta.dir, "../skill-manager.yaml");
-export type Skill = { name: string; path?: string; deploy_to?: string[] };
+export type Skill = { name: string; path?: string; deploy_to?: string[]; disabled?: boolean };
 export type Source = { type?: "local"; ref: string; branch?: string; skills: Skill[] };
 export type Manifest = { version: number; deploy_to: string[]; presets: Record<string, string[]>; sources: Source[] };
 
@@ -69,6 +69,9 @@ export function loadManifest(value: unknown): Manifest {
         throw new Error(`Invalid or duplicate skill name: ${skill?.name}`);
       }
       names.add(skill.name);
+      if (skill.disabled !== undefined && typeof skill.disabled !== "boolean") {
+        throw new Error(`Expected a boolean for disabled: ${skill.name}`);
+      }
       if (source.type === "local") {
         if (!relativePath(skill.path) || (skill.deploy_to !== undefined && !deploymentTargets(skill.deploy_to))) {
           throw new Error(`Invalid local skill path or deployment targets: ${skill.name}`);
@@ -196,21 +199,48 @@ function reconcileLocalSkills(skills: ResolvedSkill[], cli: SkillsCli, list: () 
   if (failures.size) throw new Error([...failures].map(([name, failure]) => `${name}: ${failure}`).join("\n"));
 }
 
-export function sync(data: Manifest, binary = resolveCli(), root = dirname(manifestPath), scope: "all" | "local" | "remote" = "all"): void {
+function undeployDisabled(skills: ResolvedSkill[], cli: SkillsCli, list: () => InstalledSkill[]): void {
+  if (!skills.length) return;
+  const before = list();
+  for (const skill of skills) {
+    const row = before.find(item => item.name === skill.name);
+    if (!row?.deployed_to.length) continue;
+    if (skill.source.type === "local" ? !matchesLocalSource(row, skill) : row.source_type === "local") {
+      throw new Error(`Source conflict: ${skill.name}`);
+    }
+    const args = ["skills", "undeploy", skill.name, ...row.deployed_to.flatMap(agent => ["--agent", agent])];
+    cli([...args, "--dry-run"]);
+    cli(args);
+  }
+  const after = list();
+  for (const skill of skills) {
+    const row = after.find(item => item.name === skill.name);
+    if (row?.deployed_to.length || (!row && before.some(item => item.name === skill.name))) {
+      throw new Error(`Disable readback failed: ${skill.name}`);
+    }
+  }
+}
+
+export function sync(data: Manifest, binary = resolveCli(), root = dirname(manifestPath), scope: "all" | "local" | "remote" = "all", only?: string): void {
   const cli = (args: string[], capture = false) => run([binary, "--json", ...args], capture);
   const list = (): InstalledSkill[] => JSON.parse(cli(["skills", "list"], true));
   run([binary, "--version"]);
   const selected = data.sources.filter(source => scope === "all" || (source.type ?? "remote") === scope);
-  const declared = flattenSkills({ ...data, sources: selected }, root);
+  const sources = only ? selected.map(source => ({
+    ...source, skills: source.skills.filter(skill => skill.name === only),
+  })) : selected;
+  const selectedSkills = flattenSkills({ ...data, sources }, root);
+  undeployDisabled(selectedSkills.filter(skill => skill.disabled), cli, list);
+  const declared = selectedSkills.filter(skill => !skill.disabled);
   reconcileLocalSkills(declared.filter(skill => skill.source.type === "local"), cli, list);
-  if (scope === "local") return;
   const skills = declared.filter(skill => skill.source.type === "remote");
+  if (scope === "local" || (only && !skills.length)) return;
   const wanted = new Set(data.sources.flatMap(source => source.skills.map(skill => skill.name)));
   const remoteNames = new Set(skills.map(skill => skill.name));
   const before = list();
   const existing = new Set(before.map(skill => skill.name));
   // Local and internal imports have their own lifecycle.
-  const obsolete = before.filter(skill => !wanted.has(skill.name) && skill.source_type !== "local").map(skill => skill.name);
+  const obsolete = only ? [] : before.filter(skill => !wanted.has(skill.name) && skill.source_type !== "local").map(skill => skill.name);
   for (const skill of skills) {
     if (!existing.has(skill.name)) cli(["skills", "install", skill.source.ref]);
   }
@@ -225,8 +255,8 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
   const presets: { name: string }[] = JSON.parse(cli(["presets", "list"], true));
   const presetNames = new Set(presets.map(preset => preset.name));
   for (const [name, members] of Object.entries(data.presets)) {
-    const desired = scope === "remote" ? members.filter(member => remoteNames.has(member)) : members;
-    if (scope === "remote" && members.length && !desired.length) continue;
+    const desired = members.filter(member => declared.some(skill => skill.name === member));
+    if (!desired.length && (only || members.length)) continue;
     if (!presetNames.has(name)) cli(["presets", "create", name]);
     const missing = desired.filter(member => !current.find(skill => skill.name === member)?.presets.includes(name));
     if (missing.length) cli(["presets", "add-skill", name, ...missing]);
@@ -311,17 +341,29 @@ function main(): void {
     },
   });
   if (values.help) {
-    console.log("Usage: bun scripts/skill-manager.ts sync [--local] [--dry-run]\n       bun scripts/skill-manager.ts add REF [--name NAME] [--preset PRESET]\n       bun scripts/skill-manager.ts remove NAME\nOptions: --file PATH --cli PATH --dry-run");
+    console.log("Usage: bun scripts/skill-manager.ts sync [--local] [--dry-run]\n       bun scripts/skill-manager.ts add REF [--name NAME] [--preset PRESET]\n       bun scripts/skill-manager.ts enable|disable|remove NAME\nOptions: --file PATH --cli PATH --dry-run");
     return;
   }
   const [command, ref] = positionals;
-  if (!command || !["sync", "add", "remove"].includes(command) ||
-    positionals.length !== (command === "sync" ? 1 : 2)) throw new Error("Use sync, add REF, or remove NAME. See --help.");
+  if (!command || !["sync", "add", "remove", "enable", "disable"].includes(command) ||
+    positionals.length !== (command === "sync" ? 1 : 2)) throw new Error("Use sync, add REF, enable NAME, disable NAME or remove NAME. See --help.");
   if (command !== "add" && (values.name || values.preset)) throw new Error("--name and --preset apply to add only.");
   if (values.local && command !== "sync") throw new Error("--local applies to sync only.");
   const path = values.file || manifestPath;
   const root = dirname(resolve(path));
   const data = readManifest(path);
+  if (command === "enable" || command === "disable") {
+    const skill = data.sources.flatMap(source => source.skills).find(item => item.name === ref);
+    if (!skill) throw new Error(`Skill not found: ${ref}`);
+    if (command === "disable") skill.disabled = true;
+    else delete skill.disabled;
+    if (!values["dry-run"]) {
+      sync(data, values.cli || resolveCli(), root, "all", skill.name);
+      writeManifest(data, path);
+    }
+    console.log(`${command} ${skill.name}`);
+    return;
+  }
   const removesLocal = command === "remove" && data.sources.some(source =>
     source.type === "local" && source.skills.some(skill => skill.name === ref));
   if (command === "add") add(data, ref!, values.name, values.preset);
@@ -332,8 +374,8 @@ function main(): void {
     }
     const declared = flattenSkills(data, root).filter(skill => !values.local || skill.source.type === "local");
     for (const skill of declared) {
-      if (skill.source.type !== "local") continue;
-      console.log(`${skill.name}: ${skill.source.ref} -> ${skill.deploy_to.join(", ") || "library only"}`);
+      if (skill.disabled) console.log(`${skill.name}: disabled (undeploy)`);
+      else if (skill.source.type === "local") console.log(`${skill.name}: ${skill.source.ref} -> ${skill.deploy_to.join(", ") || "library only"}`);
     }
     console.log(`Total: ${declared.length}. Targets: ${data.deploy_to.join(", ") || "library only"}`);
     return;

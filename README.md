@@ -66,6 +66,15 @@ bun scripts/skill-manager.ts add https://github.com/owner/repo/tree/main/skills/
 
 `--preset` 记录分组，支持重复使用。
 
+临时禁用和恢复单个 skill：
+
+```bash
+bun run skill disable agent-browser
+bun run skill enable agent-browser
+```
+
+`disable` 在条目中写入 `disabled: true`，撤下该 skill 的所有受管部署，保留中央库副本、来源和预设。后续同步会撤下重新出现的部署，跳过安装和更新。`enable` 清除标记并按清单目标恢复部署。两个命令都支持 `--dry-run`。
+
 删除清单条目：
 
 ```bash

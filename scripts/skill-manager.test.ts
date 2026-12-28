@@ -75,6 +75,12 @@ if(a[0]==='skills'&&a[1]==='update'){
  else {delete row.update;out=[{refreshed:true}];}
 }
 if(a[0]==='skills'&&a[1]==='remove'&&!a.includes('--dry-run'))rows=rows.filter(r=>!a.slice(2).includes(r.name));
+if(a[0]==='skills'&&a[1]==='undeploy'){
+ if(process.env.FLORA_REFUSE==='true')process.exit(7);
+ const agents=a.filter((v,i)=>a[i-1]==='--agent');
+ const row=rows.find(r=>r.name===a[2]);
+ if(!a.includes('--dry-run'))row.deployed_to=row.deployed_to.filter(agent=>!agents.includes(agent));
+}
 if(a[0]==='skills'&&a[1]==='deploy'){
  if(a.includes('--dry-run')&&process.env.FLORA_REFUSE==='true')process.exit(7);
  if(!a.includes('--dry-run')){const end=a.indexOf('--agent');const names=a.slice(2,end);const agents=a.filter((v,i)=>a[i-1]==='--agent');for(const r of rows)if(names.includes(r.name))r.deployed_to=[...new Set([...r.deployed_to,...agents])];}
@@ -117,6 +123,48 @@ test("add and remove synchronize the manifest and the actual library", () => {
     expect(run("remove","missing").exitCode).toBe(1);
     expect(readFileSync(file,"utf8")).toBe(text);
   });
+});
+
+test("disable preserves the library and presets across sync, enable restores deployments", () => {
+  sandbox(({ run, file, state }) => {
+    expect(run("enable", "keep").exitCode).toBe(0);
+    const before = readState(state);
+    expect(before.some(row => row.name === "obsolete")).toBe(true);
+    expect(run("disable", "keep", "--dry-run").exitCode).toBe(0);
+    expect(readState(state)).toEqual(before);
+    expect(run("disable", "keep").exitCode).toBe(0);
+    expect(readState(state)).toEqual(before.map(row => row.name === "keep" ? { ...row, deployed_to: [] } : row));
+    expect(run("sync", "--dry-run").stdout?.toString()).toContain("keep: disabled");
+    expect(run("sync").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "keep")).toMatchObject({ deployed_to: [], presets: ["test"] });
+    expect(run("enable", "keep").exitCode).toBe(0);
+    expect(readManifest(file)).toEqual(fixture());
+    expect(readState(state).find(row => row.name === "keep")?.deployed_to).toEqual(fixture().deploy_to);
+  });
+});
+
+test("disabled local skills stay absent until enabled and respect their target override", () => {
+  sandbox(({ run, file, state }) => {
+    declareLocalSkill(file, "personal");
+    expect(run("disable", "personal").exitCode).toBe(0);
+    expect(run("sync", "--local").exitCode).toBe(0);
+    expect(readState(state).some(row => row.name === "personal")).toBe(false);
+    expect(run("enable", "personal").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "personal")?.deployed_to).toEqual(["codex"]);
+    expect(run("disable", "personal").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "personal")?.deployed_to).toEqual([]);
+  });
+});
+
+test("failed disable preserves the manifest and deployments", () => {
+  sandbox(({ run, file, state }) => {
+    const rows = readState(state);
+    rows[0]!.deployed_to = ["codex"];
+    writeFileSync(state, JSON.stringify(rows));
+    expect(run("disable", "keep").exitCode).toBe(7);
+    expect(readManifest(file)).toEqual(fixture());
+    expect(readState(state)).toEqual(rows);
+  }, true);
 });
 
 test("a conflict prevents deletion and manifest writes", () => {

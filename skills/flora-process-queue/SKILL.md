@@ -1,40 +1,40 @@
 ---
 name: flora-process-queue
-description: 运行构建、测试、验证或基准前，按资源成本选择直跑或进程队列，并核对实际退出结果。
+description: Before running builds, tests, verification, or benchmarks, decide whether to run directly or queue by resource cost, then check the actual exit result.
 ---
 
-# 进程排队
+# Process queue
 
-## 判定成本
+## Assess cost
 
-先读项目的成本定义和命令，复用覆盖当前版本、输入、环境和断言的有效证据，遵守必跑项。只为剩余缺口执行命令。
+Read the project's cost definitions and commands first. Reuse valid evidence that covers the current revision, inputs, environment, and assertions. Honor required runs and execute commands only for remaining gaps.
 
-按本次范围和 CPU、内存、I/O、进程并发估算成本。计入冷缓存编译、夹具、服务、内部并行和重复轮次。耗时和测试层级不能单独决定分级。
+Estimate cost from the scope of this run and its CPU, memory, I/O, and process concurrency. Account for cold-cache builds, fixtures, services, internal parallelism, and repetitions. Do not classify by duration or test level alone.
 
-| 成本 | 实际负载 | 执行 |
+| Cost | Actual load | Execution |
 | --- | --- | --- |
-| Light | 资源占用小，如热缓存下的单个用例或已有预览上的一次交互 | 直跑 |
-| Medium | 占用明显但范围受限，如单模块集成或局部 Race | 排中等队列 |
-| Heavy | 大范围或峰值占用高，如全量 Race、大规模验证、多进程 E2E 或大型构建 | 排重队列 |
+| Light | Low resource use, such as one test with warm caches or one interaction with an existing preview | Run directly |
+| Medium | Noticeable but bounded resource use, such as a single-module integration test or a focused race-detector run | Use the medium queue |
+| Heavy | Broad scope or high peak resource use, such as a full race-detector suite, large-scale verification, multi-process E2E, or a large build | Use the heavy queue |
 
-项目标注 `Medium to Heavy` 时按实际负载选队列。同一个局部用例在冷编译、重夹具或高并发下可能是 Heavy。
+If the project labels a command `Medium to Heavy`, choose the queue based on actual load. Even a focused test can be Heavy with a cold build, costly fixtures, or high concurrency.
 
-## 选择执行环境
+## Choose an execution environment
 
-- 本地默认用已配置的 Pueue 原生 CLI。用 `pueue group` 确认服务和目标队列；队列名、额度和隔离由执行主机管理。不要创建队列、修改并发或绕过队列立即启动。
-- CI、远程执行和使用其他调度器的环境，遵循实际执行环境的规则，不把命令提交到本机 Pueue。
-- 没有可用队列且未要求排队时，在项目和环境允许的范围内缩小范围或控制并发再直跑；无法安全直跑就报告缺口。用户或项目要求排队而服务异常或缺少目标队列时，报告阻塞，不静默直跑。
+- Locally, default to the native Pueue CLI if configured. Use `pueue group` to check the service and target queue. The execution host manages queue names, limits, and isolation. Do not create queues, change concurrency, or bypass the queue to start immediately.
+- In CI, on a remote runner, or with another scheduler, follow the rules of the execution environment. Do not submit those commands to local Pueue.
+- If no queue is available and none is required, narrow the scope or limit concurrency as the project and environment allow before running directly. If a direct run would be unsafe, report the gap. If the user or project requires a queue and the service is unavailable or the target queue is missing, report the blocker instead of running directly.
 
-## 提交和核对
+## Submit and verify
 
-只在最外层入队；已由调度器启动的命令及其子进程不再入队。保留项目原命令，在目标工作目录运行提交命令（或用 `-w` 指定），并确认任务能取得必要环境。把整条命令作为一个 shell 参数传入，保留管道、重定向、变量展开和内层引号，不把凭据写进队列命令。
+Queue only at the outermost level. Do not enqueue commands already started by a scheduler or their child processes. Keep the original project command, submit it from the target working directory (or specify it with `-w`), and check that the task has the required environment. Pass the entire command as one shell argument, preserving pipes, redirections, variable expansion, and inner quoting. Do not put credentials in the queued command.
 
-例如，主机的中等队列名为 `medium` 时，先为本次运行设置唯一的 `run_label`：
+For example, if the host's medium queue is named `medium`, set a unique `run_label` for this run:
 
 ```sh
-pueue add -p -g medium -l "$run_label" -- '项目原命令'
+pueue add -p -g medium -l "$run_label" -- 'original project command'
 ```
 
-记录返回的任务 ID 和标签。提交成功只代表入队；用 `pueue wait <ID>` 等待，再用 `pueue log <ID>` 核对任务结果、退出码及所需检查是否实际执行。即使 `wait` 返回 0，任务也可能失败。
+Record the returned task ID and label. Successful submission means only that the task was queued. Wait with `pueue wait <ID>`, then use `pueue log <ID>` to confirm the result, exit code, and whether the required checks actually ran. The task can fail even when `wait` returns 0.
 
-任务 ID 可能复用。中断、提交结果不明或等待失败时，先用 `pueue status` 按标签、工作目录和命令核对归属，再查自己的任务状态和日志。确认原任务不再等待或运行、查明原因并清理残留后，再按原策略重试。取消时按核实的 ID 移除自己的排队任务；运行中的任务先按 ID 停止，再核对状态。不要操作别人的任务或整组队列。
+Task IDs can be reused. After an interruption, uncertain submission, or failed wait, use `pueue status` to confirm ownership by label, working directory, and command before inspecting your task's state and logs. Verify that the original task is no longer waiting or running, diagnose the cause, and clean up leftovers before retrying with the original scheduling policy. To cancel, remove your queued task by its verified ID. If it is running, stop it by ID first and then verify its state. Do not act on other people's tasks or entire queues.

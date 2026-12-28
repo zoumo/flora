@@ -9,6 +9,7 @@ deploy_to:
 presets:
   技能与工具:
     - agent-browser
+    - ego-browser
     - multica-cli
     - skill-creator
   设计与表达:
@@ -127,6 +128,11 @@ sources:
         path: skills/ponytail-audit
       - name: ponytail-review
         path: skills/ponytail-review
+  - ref: https://github.com/citrolabs/ego-lite
+    branch: main
+    skills:
+      - name: ego-browser
+        path: skills/ego-browser
   - ref: https://github.com/cursor/plugins
     branch: main
     skills:
@@ -255,6 +261,7 @@ sources:
   - ref: vercel-labs/agent-browser
     skills:
       - name: agent-browser
+        disabled: true
   - ref: zarazhangrui/frontend-slides
     skills:
       - name: frontend-slides

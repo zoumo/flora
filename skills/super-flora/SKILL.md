@@ -36,6 +36,10 @@ For fixes, features and refactors, the session responsible for each complete PR 
 
 On retry or handoff, verify the goal, constraints, permissions, contributors, workspace, version, evidence, and blockers. Take over writes only after the previous writer stops. Resume at the first incomplete step.
 
+## Schedule commands
+
+Before running builds, tests, verification commands, or benchmarks, reuse matching evidence and assess the remaining resource cost. Use `flora-process-queue` when a command may need scheduling. If the skill is unavailable, follow the project and execution environment's scheduling rules. Where there is no queue requirement, run light work directly and bound heavier runs to what the environment can handle. If a required queue is unavailable, report the blocker instead of bypassing it. Verify the command's own result, not just submission or wait status.
+
 ## Revisit decisions
 
 Before making a consequential decision and during full acceptance testing, briefly compare the expected outcome and key assumptions with the original goal and current evidence.

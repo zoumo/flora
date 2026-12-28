@@ -27,6 +27,7 @@ presets:
     - dingtalk-chat
     - dingtalk-minutes
   开发工作流:
+    - flora-process-queue
     - flora-review
     - codebase-design
     - correct
@@ -85,6 +86,8 @@ sources:
     skills:
       - name: deepmodule-design
         path: deepmodule-design
+      - name: flora-process-queue
+        path: flora-process-queue
       - name: flora-review
         path: flora-review
       - name: harness-agent

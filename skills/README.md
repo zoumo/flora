@@ -31,6 +31,7 @@ Super Flora 定义 [Ready for PR](super-flora/references/ready-for-pr.md) 和 [R
 - [best-of-n](multiagents/best-of-n/SKILL.md)：独立提出方案，通过盲评或指标比较，择优或融合后验证。
 - [deepmodule-design](deepmodule-design/SKILL.md)：设计语言无关的深模块，用 TypeSpec 定义接口和数据结构。
 - [harness-agent](harness-agent/SKILL.md)：初始化 harness、合并根入口，并配置后续 Agent 的文档与写入规则。
+- [Bot Home 工作流](bot-home/README.md)：初始化 Home、规划、实施协调与收尾；四个技能可分别安装，也支持不建 Home 的单仓任务。
 - [repo-harness-review](repo-harness-review/SKILL.md)：从 6 个维度评估仓库的 harness，给出证据和一项最小改进。
 - [less-is-more](less-is-more/SKILL.md)：简化代码、接口和架构，减少不必要的概念与机制。
 

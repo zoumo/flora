@@ -1,0 +1,119 @@
+import { expect, test } from "bun:test";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
+import { flattenSkills, readManifest } from "./skill-manager";
+
+const names = ["setup-bot-home", "plan-bot-work", "orchestrate-bot-work", "finish-bot-work"];
+const sources = resolve(import.meta.dir, "../skills/bot-home");
+
+function sandbox(run: (root: string) => void) {
+  const root = mkdtempSync(join(tmpdir(), "flora-bot-home-"));
+  try {
+    run(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function bootstrap(script: string, root: string, ...args: string[]) {
+  const result = Bun.spawnSync([process.execPath, script, "--root", root, ...args]);
+  return { code: result.exitCode, output: result.stdout.toString(), error: result.stderr.toString() };
+}
+
+const script = join(sources, "setup-bot-home/bootstrap.ts");
+
+test("Bot Home entries resolve and each copied skill has only self-contained links", () => {
+  const manifest = readManifest();
+  const entries = flattenSkills(manifest).filter(skill => names.includes(skill.name));
+  expect(entries.map(skill => skill.name)).toEqual(names);
+  expect(manifest.presets["开发工作流"]).toEqual(expect.arrayContaining(names));
+  for (const { name, source } of entries) {
+    sandbox(root => {
+      expect(basename(source.ref)).toBe(name);
+      const installed = join(root, name);
+      cpSync(source.ref, installed, { recursive: true });
+      expect(readdirSync(root)).toEqual([name]);
+      const entry = readFileSync(join(installed, "SKILL.md"), "utf8");
+      expect(entry).toContain(`name: ${name}\n`);
+      expect(entry).toContain("最小输入");
+      Bun.markdown.render(entry, {
+        link(_label, { href }) {
+          const file = resolve(installed, href.split("#", 1)[0]!);
+          expect(file.startsWith(installed + "/")).toBe(true);
+          expect(readFileSync(file, "utf8").length).toBeGreaterThan(0);
+          return "";
+        },
+      });
+    });
+  }
+});
+
+test("a standalone setup previews, initializes a blank Home and keeps single-repo data on rerun", () => {
+  sandbox(root => {
+    const standalone = join(root, "setup-bot-home");
+    cpSync(join(sources, "setup-bot-home"), standalone, { recursive: true });
+    const installed = join(standalone, "bootstrap.ts");
+    const home = join(root, "home");
+    mkdirSync(home);
+    const repo = { path: "$HOME/src/app", default_base: "main" };
+    const args = ["--mode", "home", "--identity", "我的身份", "--preferences", "只做本地交付",
+      "--repo", JSON.stringify({ key: "app", ...repo })];
+    expect(bootstrap(installed, home, ...args).output).toContain("Would create");
+    expect(readdirSync(home)).toEqual([]);
+    expect(bootstrap(installed, home, ...args, "--apply").code).toBe(0);
+    expect(readFileSync(join(home, "AGENTS.md"), "utf8")).toContain("(SOUL.md)");
+    expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("只做本地交付");
+    expect(readFileSync(join(home, "SOUL.md"), "utf8")).toContain("我的身份");
+    const catalog = join(home, "projects.yaml");
+    expect(Bun.YAML.parse(readFileSync(catalog, "utf8"))).toEqual({ version: 1, repos: { app: repo } });
+    const custom = {
+      "AGENTS.md": "自定义入口", "SOUL.md": "自定义身份", "MEMORY.md": "", "tasks/task.md": "旧工单", "memory/topic.md": "旧记忆",
+    };
+    for (const [file, value] of Object.entries(custom)) writeFileSync(join(home, file), value);
+    const rerun = bootstrap(installed, home, "--mode", "home", "--identity", "不同身份", "--apply");
+    expect(rerun.code).toBe(0);
+    expect(rerun.output).not.toContain("Created");
+    for (const [file, value] of Object.entries(custom)) expect(readFileSync(join(home, file), "utf8")).toBe(value);
+    expect(Bun.YAML.parse(readFileSync(catalog, "utf8"))).toEqual({ version: 1, repos: { app: repo } });
+  });
+});
+
+test("Orca adoption adds missing data for multiple repositories without touching host files", () => {
+  sandbox(home => {
+    const host = { "AGENTS.md": "generated", "CLAUDE.md": "@AGENTS.md\n", "bot.json": '{"id":"fixture"}\n', "SOUL.md": "existing" };
+    for (const [file, value] of Object.entries(host)) writeFileSync(join(home, file), value);
+    expect(bootstrap(script, home, "--mode", "home", "--apply").code).toBe(1);
+    expect(readdirSync(home).sort()).toEqual(Object.keys(host).sort());
+    const repos = {
+      app: { path: "/src/app", default_base: "main" },
+      sdk: { path: "$HOME/src/sdk", description: "shared: SDK", remote: "git@example.com:example/sdk.git" },
+    };
+    const entries = Object.entries(repos).flatMap(([key, value]) => ["--repo", JSON.stringify({ key, ...value })]);
+    const result = bootstrap(script, home, "--mode", "orca", "--apply", ...entries);
+    expect(result.code).toBe(0);
+    expect(result.output).toContain("Host-managed (untouched)");
+    for (const [file, value] of Object.entries(host)) expect(readFileSync(join(home, file), "utf8")).toBe(value);
+    expect(Bun.YAML.parse(readFileSync(join(home, "projects.yaml"), "utf8"))).toEqual({ version: 1, repos });
+  });
+});
+
+test("occupied and symlinked state paths fail before writes or traversal", () => {
+  sandbox(root => {
+    const home = join(root, "home");
+    const external = join(root, "external");
+    mkdirSync(home);
+    mkdirSync(external);
+    const alias = join(root, "alias");
+    symlinkSync(external, alias, "dir");
+    for (const path of [alias, alias + "/", alias + "/."]) {
+      expect(bootstrap(script, path, "--mode", "home", "--apply").code).toBe(1);
+    }
+    symlinkSync(external, join(home, "memory"), "dir");
+    const result = bootstrap(script, home, "--mode", "home", "--apply");
+    expect(result.code).toBe(1);
+    expect(result.error).toContain("symlink or unexpected file type");
+    expect(readdirSync(home)).toEqual(["memory"]);
+    expect(readdirSync(external)).toEqual([]);
+  });
+});

@@ -30,6 +30,10 @@ presets:
   开发工作流:
     - flora-process-queue
     - flora-review
+    - setup-bot-home
+    - plan-bot-work
+    - orchestrate-bot-work
+    - finish-bot-work
     - codebase-design
     - correct
     - create-formal-verification-skill
@@ -101,6 +105,17 @@ sources:
         path: repo-harness-review
       - name: super-flora
         path: super-flora
+  - type: local
+    ref: skills/bot-home
+    skills:
+      - name: setup-bot-home
+        path: setup-bot-home
+      - name: plan-bot-work
+        path: plan-bot-work
+      - name: orchestrate-bot-work
+        path: orchestrate-bot-work
+      - name: finish-bot-work
+        path: finish-bot-work
   - type: local
     ref: skills/principles
     skills:

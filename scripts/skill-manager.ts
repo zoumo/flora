@@ -266,8 +266,25 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
       !data.presets[name]?.includes(skill.name)).map(skill => skill.name);
     if (extra.length) cli(["presets", "remove-skill", name, ...extra]);
   }
+  const workflow = "开发工作流";
+  const setup = declared.find(skill => skill.name === "setup-bot-home" && skill.source.type === "local" &&
+    skill.source.ref === join(realpathSync(root), "skills/bot-home", skill.name) &&
+    data.presets[workflow]?.includes(skill.name) === false);
+  if (setup) {
+    const installed = current.find(row => row.name === setup.name);
+    if (installed?.presets.includes(workflow) && matchesLocalSource(installed, setup)) {
+      cli(["presets", "remove-skill", workflow, setup.name]);
+    }
+  }
   if (skills.length && data.deploy_to.length) cli(deploy);
   const after = list();
+  if (setup) {
+    const actual = after.find(row => row.name === setup.name);
+    if (!actual || !matchesLocalSource(actual, setup) || actual.presets.includes(workflow) ||
+      setup.deploy_to.some(agent => !actual.deployed_to.includes(agent))) {
+      throw new Error(`Readback failed: ${setup.name}`);
+    }
+  }
   for (const skill of skills) {
     const actual = after.find(row => row.name === skill.name);
     const expectedPresets = Object.entries(data.presets).filter(([, members]) => members.includes(skill.name)).map(([name]) => name).sort();

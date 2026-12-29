@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { add, remove, loadManifest, readManifest, flattenSkills, writeManifest } from "./skill-manager";
@@ -87,7 +87,7 @@ if(a[0]==='skills'&&a[1]==='deploy'){
 }
 if(a[0]==='presets'&&a[1]==='list')out=[...new Set(rows.flatMap(r=>r.presets))].map(name=>({name}));
 if(a[0]==='presets'&&a[1]==='add-skill')for(const r of rows)if(a.slice(3).includes(r.name))r.presets=[...new Set([...r.presets,a[2]])];
-if(a[0]==='presets'&&a[1]==='remove-skill')for(const r of rows)if(a.slice(3).includes(r.name))r.presets=r.presets.filter(p=>p!==a[2]);
+if(a[0]==='presets'&&a[1]==='remove-skill'&&process.env.FLORA_REFUSE!=='true')for(const r of rows)if(a.slice(3).includes(r.name))r.presets=r.presets.filter(p=>p!==a[2]);
 writeFileSync(process.env.FLORA_STATE,JSON.stringify(rows));console.log(JSON.stringify(out));
 `);
     chmodSync(cli, 0o755);
@@ -107,6 +107,71 @@ test("sync removes obsolete skills, preserves local imports, and verifies all ta
     expect(rows.find(r => r.name === "internal")?.deployed_to).toEqual(["codex"]);
     expect(rows.find(r => r.name === "keep")?.deployed_to).toEqual(fixture().deploy_to);
     expect(rows.find(r => r.name === "keep")?.presets).toEqual(["test"]);
+  });
+});
+
+function botHomeManifest(file: string) {
+  const manifest = readManifest();
+  const source = manifest.sources.find(source => source.ref === "skills/bot-home")!;
+  cpSync(resolve(import.meta.dir, "..", source.ref), join(dirname(file), source.ref), { recursive: true });
+  const stages = manifest.presets["开发工作流"]!.filter(name => source.skills.some(skill => skill.name === name));
+  return { ...manifest, sources: [source], presets: { "开发工作流": stages } };
+}
+
+test("full sync retires only the old Bot Home setup membership and keeps custom deployments and presets", () => {
+  sandbox(({ run, file, state, log }) => {
+    const manifest = botHomeManifest(file);
+    writeManifest({ ...manifest, presets: { "开发工作流": ["setup-bot-home", ...manifest.presets["开发工作流"]] } }, file);
+    expect(run("sync").exitCode).toBe(0);
+    const old = readState(state);
+    const setup = old.find(row => row.name === "setup-bot-home")!;
+    expect(setup.presets).toEqual(["开发工作流"]);
+    setup.presets.push("personal");
+    setup.deployed_to.push("custom");
+    old.find(row => row.name === "internal")!.presets.push("开发工作流");
+    writeFileSync(state, JSON.stringify(old));
+    writeManifest(manifest, file);
+    expect(run("sync", "--dry-run").exitCode).toBe(0);
+    expect(readState(state)).toEqual(old);
+    expect(run("sync", "--local").exitCode).toBe(0);
+    expect(readState(state)).toEqual(old);
+    const expected = old.map(row => row === setup ? { ...row, presets: ["personal"] } : row);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(run("sync").exitCode).toBe(0);
+      expect(readState(state)).toEqual(expected);
+    }
+    expect(readCalls(log).filter(call => call[2] === "remove-skill")).toEqual([
+      ["--json", "presets", "remove-skill", "开发工作流", "setup-bot-home"],
+    ]);
+  });
+});
+
+test("sync reports a Bot Home preset removal that did not take effect", () => {
+  sandbox(({ run, file, state }) => {
+    const manifest = botHomeManifest(file);
+    writeManifest(manifest, file);
+    writeFileSync(state, JSON.stringify(flattenSkills(manifest, dirname(file)).map(skill => ({
+      name: skill.name, source_type: "local", source_ref: skill.source.ref,
+      presets: ["开发工作流"], deployed_to: skill.deploy_to,
+    }))));
+    const result = run("sync");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr?.toString()).toContain("Readback failed: setup-bot-home");
+  }, true);
+});
+
+test("sync leaves a same-named setup from another local source in the workflow", () => {
+  sandbox(({ run, file, state }) => {
+    const path = declareLocalSkill(file, "setup-bot-home");
+    const manifest = readManifest(file);
+    manifest.presets["开发工作流"] = ["keep"];
+    writeManifest(manifest, file);
+    const custom = {
+      name: "setup-bot-home", source_type: "local", source_ref: path, presets: ["开发工作流"], deployed_to: ["codex"],
+    };
+    writeFileSync(state, JSON.stringify([...readState(state), custom]));
+    expect(run("sync").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === custom.name)).toEqual(custom);
   });
 });
 

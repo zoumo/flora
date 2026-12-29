@@ -1,4 +1,4 @@
-import { lstatSync, mkdirSync, writeFileSync, type Stats } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, writeFileSync, type Stats } from "node:fs";
 import { isAbsolute, join, parse, sep } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -65,6 +65,7 @@ function main() {
     throw new Error("Home mode does not match the target: Orca mode requires a regular bot.json; Home mode will not touch a root with bot.json.");
   }
 
+  const workflow = "按名称使用宿主全局技能。规划用 `plan-bot-work`，已授权实施用 `orchestrate-bot-work`，交付收尾用 `finish-bot-work`。缺项时报告技能名称，沿用原工单和授权，不自动安装或在 Bot 内部署技能。";
   const entries = [
     { path: "SOUL.md", content: [
       "# 身份与工作流",
@@ -72,7 +73,8 @@ function main() {
       "## 协作偏好",
       values.preferences ?? "在此记录协作方式和交付停止点。授权来自用户，不从默认偏好推断。",
       "## 工程入口",
-      "按 [项目清单](projects.yaml) 核对仓库及目标版本指令。规划用 `plan-bot-work`，已授权实施用 `orchestrate-bot-work`，交付收尾用 `finish-bot-work`。缺少技能时仍沿用原工单、分工和授权。",
+      "按 [项目清单](projects.yaml) 核对仓库及目标版本指令。",
+      workflow,
       "工单放在 `tasks/<slug>/spec.md`。长期事实记入 [MEMORY.md](MEMORY.md)，历史记录从 [工程归档](memory/changelog.md) 检索。",
     ].join("\n\n") + "\n" },
     { path: "projects.yaml", content: projects(values.repo ?? []) },
@@ -96,9 +98,12 @@ function main() {
   });
   console.log(`${values.apply ? "Apply" : "Preview"} ${values.mode}: ${root}`);
   if (values.mode === "orca") console.log("Host-managed (untouched): AGENTS.md, CLAUDE.md, bot.json");
-  for (const { content, target, existing } of plan) {
+  for (const { path, content, target, existing } of plan) {
     if (existing) {
       console.log(`Keep ${target}`);
+      if (path === "SOUL.md" && !readFileSync(target, "utf8").includes(workflow)) {
+        console.log(`建议核对 SOUL.md，仅在缺少等效规范且获授权时合并：\n${workflow}`);
+      }
       continue;
     }
     if (values.apply) {

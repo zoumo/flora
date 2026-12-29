@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { flattenSkills, readManifest } from "./skill-manager";
@@ -8,7 +8,7 @@ const names = ["setup-bot-home", "plan-bot-work", "orchestrate-bot-work", "finis
 const sources = resolve(import.meta.dir, "../skills/bot-home");
 
 function sandbox(run: (root: string) => void) {
-  const root = mkdtempSync(join(tmpdir(), "flora-bot-home-"));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), "flora-bot-home-"));
   try {
     run(root);
   } finally {
@@ -95,6 +95,33 @@ test("Orca adoption adds missing data for multiple repositories without touching
     expect(result.output).toContain("Host-managed (untouched)");
     for (const [file, value] of Object.entries(host)) expect(readFileSync(join(home, file), "utf8")).toBe(value);
     expect(Bun.YAML.parse(readFileSync(join(home, "projects.yaml"), "utf8"))).toEqual({ version: 1, repos });
+  });
+});
+
+test("setup rejects linked ancestors before resolving parent segments or writing to either Home", () => {
+  sandbox(root => {
+    const inner = join(root, "outside", "inner");
+    const alias = join(root, "alias");
+    const direct = join(root, "home");
+    const physical = join(root, "outside", "home");
+    const nested = join(inner, "home");
+    for (const folder of [direct, physical, nested]) mkdirSync(folder, { recursive: true });
+    symlinkSync(inner, alias, "dir");
+
+    for (const input of [alias + "/../home", alias + "/home"]) {
+      const result = bootstrap(script, input, "--mode", "home", "--apply");
+      expect(result.code).toBe(1);
+      expect(result.error).toContain("physical");
+      for (const folder of [direct, physical, nested]) expect(readdirSync(folder)).toEqual([]);
+    }
+
+    expect(bootstrap(script, physical, "--mode", "home", "--apply").code).toBe(0);
+    expect(readFileSync(join(physical, "AGENTS.md"), "utf8")).toContain("SOUL.md");
+    const rerun = bootstrap(script, physical + "/.", "--mode", "home", "--apply");
+    expect(rerun.code).toBe(0);
+    expect(rerun.output).not.toContain("Created");
+    expect(readdirSync(direct)).toEqual([]);
+    expect(readdirSync(nested)).toEqual([]);
   });
 });
 

@@ -1,5 +1,5 @@
-import { lstatSync, mkdirSync, realpathSync, writeFileSync, type Stats } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { lstatSync, mkdirSync, writeFileSync, type Stats } from "node:fs";
+import { isAbsolute, join, parse, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 function stat(path: string): Stats | undefined {
@@ -9,6 +9,19 @@ function stat(path: string): Stats | undefined {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
     throw error;
   }
+}
+
+function homeRoot(requested: string): string {
+  let directory = parse(requested).root;
+  const segments = requested.slice(directory.length).split(sep === "\\" ? /[\\/]/ : "/");
+  for (const segment of segments) {
+    if (!segment || segment === ".") continue;
+    directory = join(directory, segment);
+    if (!stat(directory)?.isDirectory()) {
+      throw new Error(`Expected a directory without symlinks at ${directory}. Use the physical Home path.`);
+    }
+  }
+  return directory;
 }
 
 function projects(entries: string[]): string {
@@ -46,10 +59,7 @@ function main() {
   if (!values.root || !isAbsolute(values.root) || !["home", "orca"].includes(values.mode ?? "")) {
     throw new Error("Specify an absolute --root and --mode home or orca.");
   }
-  const requested = resolve(values.root);
-  if (!stat(requested)?.isDirectory()) throw new Error("Home root must be an existing directory, not a symlink.");
-  const root = realpathSync(requested);
-  if (root !== realpathSync(values.root)) throw new Error("Ambiguous Home root. Use the physical directory path.");
+  const root = homeRoot(values.root);
   const botFile = stat(join(root, "bot.json"));
   if (values.mode === "orca" ? !botFile?.isFile() : botFile !== undefined) {
     throw new Error("Home mode does not match the target: Orca mode requires a regular bot.json; Home mode will not touch a root with bot.json.");

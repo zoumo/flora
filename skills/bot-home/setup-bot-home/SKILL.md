@@ -15,7 +15,7 @@ description: 初始化或接管普通 Home Repo 或 Orca Bot Home，配置身份
 
 ## 补齐缺项
 
-预览后才写入。可用 [初始化脚本](bootstrap.ts)（Bun 1.3.14 或更新版本），或用宿主文件能力逐项检查并只创建缺项。目标必须是现有目录，`--mode` 为 `home` 或 `orca`。生命周期不依赖脚本、Bun 或其他技能。
+预览后才写入。可用 [初始化脚本](bootstrap.ts)（Bun 1.3.14 或更新版本），或用宿主文件能力逐项检查并只创建缺项。`--root` 使用现有目录的物理绝对路径，`--mode` 为 `home` 或 `orca`。逐级检查原始路径，遇到符号链接就停止，即使下一段是 `..`。核实目标后用物理路径重试。生命周期不依赖脚本、Bun 或其他技能。
 
 ```sh
 bun /path/to/setup-bot-home/bootstrap.ts --root /absolute/home --mode home \

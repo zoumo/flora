@@ -44,15 +44,23 @@ test("Git sources and preset references remain consistent", () => {
   expect(() => add(data, "owner/repo@keep")).toThrow();
 });
 
-function sandbox(action: (options: { run: (...args: string[]) => ReturnType<typeof Bun.spawnSync>; file: string; state: string; log: string }) => void, refuse = false) {
+function sandbox(action: (options: { run: (...args: string[]) => ReturnType<typeof Bun.spawnSync>; file: string; state: string; log: string; agents: string }) => void, refuse = false, agentsFail = false) {
   const dir = mkdtempSync(join(tmpdir(), "flora-sync-test-"));
   try {
-    const file = join(dir, "manifest.yaml"), state = join(dir, "state.json"), log = join(dir, "calls.jsonl"), cli = join(dir, "cli");
+    const file = join(dir, "manifest.yaml"), state = join(dir, "state.json"), log = join(dir, "calls.jsonl"),
+      agents = join(dir, "agents.json"), cli = join(dir, "cli");
     writeFileSync(file, "# metadata\n" + Bun.YAML.stringify(fixture(), null, 2));
     writeFileSync(state, JSON.stringify([
       { name: "keep", source_type: "skillssh", presets: ["old"], deployed_to: [] },
       { name: "obsolete", source_type: "git", presets: [], deployed_to: [] },
       { name: "internal", source_type: "local", presets: ["private"], deployed_to: ["codex"] },
+    ]));
+    writeFileSync(agents, JSON.stringify([
+      { key: "claude_code", display_name: "Claude Code", installed: true, enabled: true },
+      { key: "codex", display_name: "Codex", installed: true, enabled: true },
+      { key: "grok", display_name: "Grok Build CLI", installed: true, enabled: true },
+      { key: "pi", display_name: "Pi", installed: true, enabled: true },
+      { key: "antigravity", display_name: "Antigravity", installed: true, enabled: true },
     ]));
     writeFileSync(cli, `#!${process.execPath}
 import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';
@@ -60,6 +68,10 @@ import {basename} from 'node:path';
 let a=process.argv.slice(2); appendFileSync(process.env.FLORA_LOG,JSON.stringify(a)+'\\n');
 if(a[0]==='--version'){console.log('test-cli');process.exit(0);}
 a=a.slice(1);let rows=JSON.parse(readFileSync(process.env.FLORA_STATE,'utf8'));let out={};
+if(a[0]==='agents'&&a[1]==='list'){
+ if(process.env.FLORA_AGENTS_FAIL==='true'){console.error('agent status unavailable');process.exit(7);}
+ out=JSON.parse(readFileSync(process.env.FLORA_AGENTS,'utf8'));
+}
 if(a[0]==='skills'&&a[1]==='list')out=rows;
 if(a[0]==='skills'&&a[1]==='install'){
  const local=a.includes('--local');
@@ -93,8 +105,9 @@ writeFileSync(process.env.FLORA_STATE,JSON.stringify(rows));console.log(JSON.str
     chmodSync(cli, 0o755);
     const run = (...args: string[]) => Bun.spawnSync([process.execPath, resolve(import.meta.dir, "skill-manager.ts"),
       ...args, "--file", file, "--cli", cli], { cwd: tmpdir(), env: { ...process.env,
-        FLORA_STATE: state, FLORA_LOG: log, FLORA_REFUSE: String(refuse) } });
-    action({ run, file, state, log });
+        FLORA_STATE: state, FLORA_LOG: log, FLORA_REFUSE: String(refuse),
+        FLORA_AGENTS: agents, FLORA_AGENTS_FAIL: String(agentsFail) } });
+    action({ run, file, state, log, agents });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -172,6 +185,109 @@ test("sync leaves a same-named setup from another local source in the workflow",
     writeFileSync(state, JSON.stringify([...readState(state), custom]));
     expect(run("sync").exitCode).toBe(0);
     expect(readState(state).find(row => row.name === custom.name)).toEqual(custom);
+  });
+});
+
+test("sync skips unavailable agents and deploys after they become available", () => {
+  sandbox(({ run, state, log, agents }) => {
+    writeFileSync(agents, JSON.stringify([
+      { key: "claude_code", display_name: "Claude Code", installed: true, enabled: true },
+      { key: "codex", display_name: "Codex", installed: true, enabled: true },
+      { key: "grok", display_name: "Grok Build CLI", installed: false, enabled: true },
+      { key: "pi", display_name: "Pi", installed: true, enabled: false },
+    ]));
+    const first = run("sync");
+    expect(first.exitCode).toBe(0);
+    expect(first.stderr?.toString()).toContain("Skipping deployment target grok (Grok Build CLI): agent is not installed.");
+    expect(first.stderr?.toString()).toContain("Skipping deployment target pi (Pi): agent is disabled.");
+    expect(readState(state).find(row => row.name === "keep")).toMatchObject({
+      deployed_to: ["claude_code", "codex"], presets: ["test"],
+    });
+    const deployCalls = readCalls(log).filter(call => call[2] === "deploy" && !call.includes("--dry-run"));
+    expect(deployCalls).toEqual([[
+      "--json", "skills", "deploy", "keep", "--agent", "claude_code", "--agent", "codex",
+    ]]);
+
+    writeFileSync(agents, JSON.stringify([
+      { key: "claude_code", display_name: "Claude Code", installed: true, enabled: true },
+      { key: "codex", display_name: "Codex", installed: true, enabled: true },
+      { key: "grok", display_name: "Grok Build CLI", installed: true, enabled: true },
+      { key: "pi", display_name: "Pi", installed: true, enabled: true },
+    ]));
+    expect(run("sync").exitCode).toBe(0);
+    expect(readState(state).find(row => row.name === "keep")?.deployed_to).toEqual([
+      "claude_code", "codex", "grok", "pi",
+    ]);
+  });
+});
+
+test("empty deployment targets still sync the library and presets without deploying", () => {
+  sandbox(({ run, file, state, log }) => {
+    const manifest = readManifest(file);
+    manifest.deploy_to = [];
+    writeManifest(manifest, file);
+    writeFileSync(state, JSON.stringify([
+      { name: "obsolete", source_type: "git", presets: [], deployed_to: [] },
+      { name: "internal", source_type: "local", presets: ["private"], deployed_to: ["codex"] },
+    ]));
+    const result = run("sync");
+    expect(result.exitCode).toBe(0);
+    const keep = readState(state).find(row => row.name === "keep");
+    expect(keep).toMatchObject({ source_type: "skillssh", deployed_to: [], presets: ["test"] });
+    expect(readState(state).some(row => row.name === "obsolete")).toBe(false);
+    expect(readCalls(log).some(call => call[2] === "deploy")).toBe(false);
+  });
+});
+
+test("all unavailable targets are skipped without deploying to other agents", () => {
+  sandbox(({ run, file, state, log, agents }) => {
+    const manifest = readManifest(file);
+    manifest.deploy_to = ["grok"];
+    writeManifest(manifest, file);
+    writeFileSync(agents, JSON.stringify([
+      { key: "codex", display_name: "Codex", installed: true, enabled: true },
+      { key: "antigravity", display_name: "Antigravity", installed: true, enabled: true },
+      { key: "grok", display_name: "Grok Build CLI", installed: false, enabled: true },
+    ]));
+    const result = run("sync");
+    expect(result.exitCode).toBe(0);
+    expect(result.stderr?.toString()).toContain("Skipping deployment target grok (Grok Build CLI): agent is not installed.");
+    expect(readState(state).find(row => row.name === "keep")).toMatchObject({ deployed_to: [], presets: ["test"] });
+    expect(readCalls(log).some(call => call[2] === "deploy")).toBe(false);
+  });
+});
+
+test("unknown deployment targets fail before changing state", () => {
+  sandbox(({ run, file, state }) => {
+    const manifest = readManifest(file);
+    manifest.deploy_to.push("unknown_agent");
+    writeManifest(manifest, file);
+    const before = readFileSync(state, "utf8");
+    const result = run("sync");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr?.toString()).toContain("Unknown deployment target: unknown_agent");
+    expect(readFileSync(state, "utf8")).toBe(before);
+  });
+});
+
+test("an agent status query failure aborts sync with its exit code", () => {
+  sandbox(({ run, state }) => {
+    const before = readFileSync(state, "utf8");
+    const result = run("sync");
+    expect(result.exitCode).toBe(7);
+    expect(result.stderr?.toString()).toContain("agent status unavailable");
+    expect(readFileSync(state, "utf8")).toBe(before);
+  }, false, true);
+});
+
+test("a malformed agent status response fails before changing state", () => {
+  sandbox(({ run, state, agents }) => {
+    writeFileSync(agents, "{}");
+    const before = readFileSync(state, "utf8");
+    const result = run("sync");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr?.toString()).toContain("Invalid Skills Manager agents list response");
+    expect(readFileSync(state, "utf8")).toBe(before);
   });
 });
 

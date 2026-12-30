@@ -145,6 +145,67 @@ function resolveCli(): string {
 type InstalledSkill = { name: string; source_type: string; source_ref?: string; presets: string[]; deployed_to: string[] };
 type ResolvedSkill = ReturnType<typeof flattenSkills>[number];
 type SkillsCli = (args: string[], capture?: boolean) => string;
+type AgentStatus = { key: string; displayName?: string; installed: boolean; enabled: boolean };
+type DeploymentPlan = {
+  active: Set<string>;
+  skipped: { key: string; displayName?: string; reason: string }[];
+};
+
+function listAgents(cli: SkillsCli): Map<string, AgentStatus> {
+  let value: unknown;
+  try { value = JSON.parse(cli(["agents", "list"], true)); }
+  catch (error) {
+    if (error instanceof SyntaxError) throw new Error("Invalid Skills Manager agents list response: expected JSON");
+    throw error;
+  }
+  if (!Array.isArray(value)) throw new Error("Invalid Skills Manager agents list response: expected an array");
+  const agents = new Map<string, AgentStatus>();
+  for (const item of value) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error("Invalid Skills Manager agents list response: malformed agent entry");
+    }
+    const row = item as Record<string, unknown>;
+    if (typeof row.key !== "string" || !row.key || typeof row.installed !== "boolean" || typeof row.enabled !== "boolean") {
+      throw new Error("Invalid Skills Manager agents list response: malformed agent entry");
+    }
+    if (agents.has(row.key)) throw new Error(`Invalid Skills Manager agents list response: duplicate agent ${row.key}`);
+    agents.set(row.key, {
+      key: row.key,
+      ...(typeof row.display_name === "string" ? { displayName: row.display_name } : {}),
+      installed: row.installed,
+      enabled: row.enabled,
+    });
+  }
+  return agents;
+}
+
+function resolveDeploymentTargets(requested: Iterable<string>, agents: Map<string, AgentStatus>): DeploymentPlan {
+  const active = new Set<string>();
+  const skipped: DeploymentPlan["skipped"] = [];
+  const unique = [...new Set(requested)];
+  const unknown = unique.filter(key => !agents.has(key));
+  if (unknown.length) throw new Error(`Unknown deployment target: ${unknown.join(", ")}`);
+  for (const key of unique) {
+    const agent = agents.get(key)!;
+    if (!agent.installed) {
+      skipped.push({ key, ...(agent.displayName ? { displayName: agent.displayName } : {}), reason: "agent is not installed" });
+    } else if (!agent.enabled) {
+      skipped.push({ key, ...(agent.displayName ? { displayName: agent.displayName } : {}), reason: "agent is disabled" });
+    } else {
+      active.add(key);
+    }
+  }
+  return { active, skipped };
+}
+
+function reportSkippedTargets(plan: DeploymentPlan): void {
+  for (const target of plan.skipped) {
+    const label = target.displayName && target.displayName !== target.key
+      ? `${target.key} (${target.displayName})`
+      : target.key;
+    console.warn(`Skipping deployment target ${label}: ${target.reason}.`);
+  }
+}
 
 function matchesLocalSource(installed: InstalledSkill | undefined, skill: ResolvedSkill): boolean {
   if (installed?.source_type !== "local" || !installed.source_ref) return false;
@@ -225,6 +286,10 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
   const cli = (args: string[], capture = false) => run([binary, "--json", ...args], capture);
   const list = (): InstalledSkill[] => JSON.parse(cli(["skills", "list"], true));
   run([binary, "--version"]);
+  const agents = listAgents(cli);
+  const configuredTargets = data.sources.flatMap(source =>
+    source.skills.flatMap(skill => skill.deploy_to ?? data.deploy_to));
+  resolveDeploymentTargets(configuredTargets, agents);
   const selected = data.sources.filter(source => scope === "all" || (source.type ?? "remote") === scope);
   const sources = only ? selected.map(source => ({
     ...source, skills: source.skills.filter(skill => skill.name === only),
@@ -232,8 +297,14 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
   const selectedSkills = flattenSkills({ ...data, sources }, root);
   undeployDisabled(selectedSkills.filter(skill => skill.disabled), cli, list);
   const declared = selectedSkills.filter(skill => !skill.disabled);
-  reconcileLocalSkills(declared.filter(skill => skill.source.type === "local"), cli, list);
-  const skills = declared.filter(skill => skill.source.type === "remote");
+  const plan = resolveDeploymentTargets(declared.flatMap(skill => skill.deploy_to), agents);
+  reportSkippedTargets(plan);
+  const deployable = declared.map(skill => ({
+    ...skill,
+    deploy_to: skill.deploy_to.filter(agent => plan.active.has(agent)),
+  }));
+  reconcileLocalSkills(deployable.filter(skill => skill.source.type === "local"), cli, list);
+  const skills = deployable.filter(skill => skill.source.type === "remote");
   if (scope === "local" || (only && !skills.length)) return;
   const wanted = new Set(data.sources.flatMap(source => source.skills.map(skill => skill.name)));
   const remoteNames = new Set(skills.map(skill => skill.name));
@@ -244,9 +315,10 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
   for (const skill of skills) {
     if (!existing.has(skill.name)) cli(["skills", "install", skill.source.ref]);
   }
+  const deployTargets = data.deploy_to.filter(agent => plan.active.has(agent));
   const deploy = ["skills", "deploy", ...skills.map(skill => skill.name),
-    ...data.deploy_to.flatMap(agent => ["--agent", agent])];
-  if (skills.length && data.deploy_to.length) cli([...deploy, "--dry-run"]);
+    ...deployTargets.flatMap(agent => ["--agent", agent])];
+  if (skills.length && deployTargets.length) cli([...deploy, "--dry-run"]);
   if (obsolete.length) {
     cli(["skills", "remove", ...obsolete, "--dry-run"]);
     cli(["skills", "remove", ...obsolete, "--yes"]);
@@ -267,7 +339,7 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
     if (extra.length) cli(["presets", "remove-skill", name, ...extra]);
   }
   const workflow = "开发工作流";
-  const setup = declared.find(skill => skill.name === "setup-bot-home" && skill.source.type === "local" &&
+  const setup = deployable.find(skill => skill.name === "setup-bot-home" && skill.source.type === "local" &&
     skill.source.ref === join(realpathSync(root), "skills/bot-home", skill.name) &&
     data.presets[workflow]?.includes(skill.name) === false);
   if (setup) {
@@ -276,7 +348,7 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
       cli(["presets", "remove-skill", workflow, setup.name]);
     }
   }
-  if (skills.length && data.deploy_to.length) cli(deploy);
+  if (skills.length && deployTargets.length) cli(deploy);
   const after = list();
   if (setup) {
     const actual = after.find(row => row.name === setup.name);
@@ -288,7 +360,7 @@ export function sync(data: Manifest, binary = resolveCli(), root = dirname(manif
   for (const skill of skills) {
     const actual = after.find(row => row.name === skill.name);
     const expectedPresets = Object.entries(data.presets).filter(([, members]) => members.includes(skill.name)).map(([name]) => name).sort();
-    if (!actual || data.deploy_to.some(agent => !actual.deployed_to.includes(agent)) ||
+    if (!actual || deployTargets.some(agent => !actual.deployed_to.includes(agent)) ||
       JSON.stringify([...actual.presets].sort()) !== JSON.stringify(expectedPresets)) {
       throw new Error(`Readback failed: ${skill.name}`);
     }

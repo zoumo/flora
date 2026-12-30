@@ -231,7 +231,6 @@ sources:
         path: skills/multi/dingtalk-chat
       - name: dingtalk-minutes
         path: skills/multi/dingtalk-minutes
-      - name: dws
   - ref: https://github.com/open-knowledge-format/open-knowledge-format
     branch: main
     skills:
